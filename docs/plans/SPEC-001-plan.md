@@ -29,6 +29,17 @@ Ten phases, each the smallest release a family member would notice. Sign-in come
 | SPEC-001-PHASE-09 | Installable app and Android APK | PHASE-05 | REQ-030, REQ-031 |
 | SPEC-001-PHASE-10 | Rewards and points | PHASE-05 | REQ-038, REQ-039 |
 
+## Staging and local test execution
+Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), so phase-end and pre-release test runs happen on the Mac with no CI.
+
+- **Host:** Colima with the Incus runtime (`colima start --runtime incus`) provides an Incus/LXC host inside a lightweight Linux VM on macOS.
+- **Containers** (Debian 12, same image family as the home server): `hvh-stg-app` (Caddy, gunicorn, Huey worker, ntfy, SQLite), built with the same `deploy/lxc/setup.sh` as production; `hvh-stg-doubles` (Mailpit for email, fake Twilio/Android SMS gateway, fake Telegram Bot API, browser-push sink).
+- **`scripts/test/staging-up.sh [--target <name>]`:** starts Colima if needed, launches fresh containers from the `deploy/staging/` Incus profile, deploys the current worktree's build, applies migrations, seeds test accounts from a gitignored `config.yml`, waits for `GET /v1/health`, and exports `ACCEPTANCE_BASE_URL` (plus Mailpit and fake-provider URLs) for the test scripts. Non-zero exit stops the run.
+- **`scripts/test/staging-down.sh`:** deletes the containers; every run starts from a clean database.
+- **Per phase:** each worktree (`../haverhill-manager-pNN`) gets its own container names (`hvh-stg-pNN-*`), so parallel phases don't share data.
+- **Runs:** `scripts/test/integration.sh` then `scripts/test/acceptance.sh` against that staging at phase end; after each merge to `main`, the same full suite before `release` moves forward. Unit tests stay on the Mac with no containers (pre-push hook).
+- **Production** remains the single LXC on the home server; it is never a test target.
+
 ## Phases
 
 ### SPEC-001-PHASE-01: Administrator signs in
@@ -57,7 +68,8 @@ Ten phases, each the smallest release a family member would notice. Sign-in come
 | SPEC-001-UC-001-T02 | Scaffold Django project (uv, ruff, mypy strict, pytest, settings from env, UTC helpers, RFC 9457 handler, request ID middleware) | T01 |
 | SPEC-001-UC-001-T03 | Scaffold Vite + React + TS frontend served by Django (whitenoise), shared `datetime.ts` | T01 |
 | SPEC-001-UC-001-T04 | Network allowlist middleware | T02 |
-| SPEC-001-UC-001-T05 | LXC setup script, systemd units, Caddy internal CA and root-certificate install guide (incl. GrapheneOS), `staging-up.sh`; document the Tailscale subnet route | T02, T03 |
+| SPEC-001-UC-001-T05 | LXC setup script (`deploy/lxc/setup.sh`), systemd units, Caddy internal CA and root-certificate install guide (incl. GrapheneOS); document the Tailscale subnet route | T02, T03 |
+| SPEC-001-UC-001-T06 | Staging on the MacBook Pro: Colima with the Incus runtime, `deploy/staging/` profile, and `scripts/test/staging-up.sh` that launches fresh LXC containers (app and test doubles), runs the same `setup.sh`, seeds test accounts and exports `ACCEPTANCE_BASE_URL`; `scripts/test/staging-down.sh` removes them | T05 |
 
 #### SPEC-001-UC-002: Bootstrap the first administrator
 - As the operator, I want to create the first admin from the command line, so that there is no public sign-up.
@@ -839,6 +851,7 @@ Ten phases, each the smallest release a family member would notice. Sign-in come
 | PHASE-01 | UC-001 | T03 | | Not started |
 | PHASE-01 | UC-001 | T04 | | Not started |
 | PHASE-01 | UC-001 | T05 | | Not started |
+| PHASE-01 | UC-001 | T06 | | Not started |
 | PHASE-01 | UC-002 | T01 | | Not started |
 | PHASE-01 | UC-002 | T02 | | Not started |
 | PHASE-01 | UC-003 | T01 | | Not started |
@@ -930,7 +943,7 @@ Ten phases, each the smallest release a family member would notice. Sign-in come
 - Phase 05 is large (five channels). If its PR is too big, split ntfy and Telegram into their own phase.
 - The UnifiedPush connector for Capacitor (phase 09) is the least proven piece; a short spike during phase 05 is recommended.
 - Local workflow: phases are developed on the Mac in worktrees (`../haverhill-manager-pNN`), one at a time by default; parallel phases each need their own staging.
-- Staging needs a second LXC container (or the same host on another port) plus Mailpit and an SMS/push sink.
+- Colima with Incus on Apple Silicon runs arm64 containers while the home server may be x86_64; `setup.sh` must avoid architecture-specific binaries (ntfy and Caddy ship both).
 
 ## Change Log
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
