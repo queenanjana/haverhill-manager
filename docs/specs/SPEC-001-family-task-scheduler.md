@@ -3,7 +3,7 @@
 - Status: In Review
 - Author: Anjana (drafted with Claude)
 - Created: 2026-12-12T19:10:00.000Z
-- PR: #
+- PR: #1
 - Approved by: <!-- <email> (chat) | <github-login> (GitHub PR #N) -->
 - Approved at:
 - Requirements: adds REQ-001 to REQ-042 · changes none · retires none
