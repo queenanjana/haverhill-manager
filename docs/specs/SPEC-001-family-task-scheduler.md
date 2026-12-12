@@ -1,11 +1,11 @@
 # SPEC-001: Family task scheduler and reminders
 
-- Status: In Review
+- Status: Approved
 - Author: Anjana (drafted with Claude)
 - Created: 2026-12-12T19:10:00.000Z
 - PR: #1
-- Approved by: <!-- <email> (chat) | <github-login> (GitHub PR #N) -->
-- Approved at:
+- Approved by: 223433117+queenanjana@users.noreply.github.com (chat)
+- Approved at: 2026-12-12T20:19:43.000Z
 - Requirements: adds REQ-001 to REQ-042 · changes none · retires none
 - Interfaces: `POST /v1/auth/sessions` · `POST /v1/auth/mfa-verifications` · `POST /v1/invitations` · `GET /v1/members` · `POST /v1/items` · `GET /v1/occurrences` · `POST /v1/occurrences/{occurrence_id}/completions` · `GET /v1/reports/completion` · `GET /v1/admin/users` · `GET /v1/points/balances` · `cli:create-admin` · `table:users` · `table:items` · `table:occurrences` · `screen:Today` · `screen:Reports` · `screen:AdminUsers`
 - Supersedes: none
