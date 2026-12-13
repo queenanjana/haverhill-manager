@@ -25,6 +25,8 @@ export const itemSchema = z.object({
   start_at: z.string().nullable(),
   start_date: z.string().nullable(),
   duration_minutes: z.number().nullable(),
+  rrule: z.string().nullable(),
+  rrule_until: z.string().nullable(),
   assignment_mode: z.enum(["each", "any", "rotate"]),
   assignee_member_ids: z.array(z.string()),
   grace_minutes: z.number(),
@@ -46,6 +48,8 @@ export interface ItemInput {
   location: string | null;
   start_at: string;
   duration_minutes: number | null;
+  rrule?: string | null;
+  rrule_until?: string | null;
   assignment_mode: Item["assignment_mode"];
   assignee_member_ids: string[];
   grace_minutes: number;
@@ -57,6 +61,10 @@ export interface ItemInput {
 
 export async function listItems(): Promise<Item[]> {
   return (await api("GET", "/items?page_size=200", listOf(itemSchema))).data.data;
+}
+
+export async function getItem(id: string): Promise<Item> {
+  return (await api("GET", `/items/${encodeURIComponent(id)}`, itemSchema)).data;
 }
 
 export async function createItem(input: ItemInput): Promise<Item> {

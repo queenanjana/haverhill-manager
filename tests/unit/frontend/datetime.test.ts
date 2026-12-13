@@ -57,3 +57,20 @@ describe("[REQ-012] local input conversion", () => {
     expect(bounds).toEqual({ from: "2026-12-12T06:00:00.000Z", to: "2026-12-13T06:00:00.000Z" });
   });
 });
+
+describe("[REQ-013][REQ-036] repeat presets", () => {
+  it("maps presets to rules and back", async () => {
+    const { toRule, fromRule, nextWholeHour } = await import("../../../frontend/src/utils/recurrence");
+    const start = "2026-12-14T17:00"; // a Monday
+    expect(toRule({ preset: "once", every: 1 }, start)).toBeNull();
+    expect(toRule({ preset: "minutes", every: 2 }, start)).toBe("FREQ=MINUTELY;INTERVAL=5");
+    expect(toRule({ preset: "school_days", every: 1 }, start)).toBe("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
+    expect(toRule({ preset: "weekly", every: 1 }, start)).toBe("FREQ=WEEKLY;BYDAY=MO");
+    expect(toRule({ preset: "monthly", every: 1 }, start)).toBe("FREQ=MONTHLY;BYMONTHDAY=14");
+    expect(fromRule("FREQ=HOURLY;INTERVAL=2")).toEqual({ preset: "hours", every: 2 });
+    expect(fromRule("FREQ=WEEKLY;BYDAY=TU")).toEqual({ preset: "weekly", every: 1 });
+    expect(fromRule("FREQ=MONTHLY;BYDAY=2TU")).toBeNull();
+    expect(nextWholeHour("2026-12-14T17:20")).toBe("2026-12-14T18:00");
+    expect(nextWholeHour("2026-12-31T23:20")).toBe("2027-01-01T00:00");
+  });
+});

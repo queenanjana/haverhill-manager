@@ -3,9 +3,11 @@ import { useState, type FormEvent } from "react";
 import type { User } from "../../api/auth";
 import { createItem, updateItem, type Item, type ItemInput } from "../../api/items";
 import type { Member } from "../../api/members";
-import { displayZone, localInputToUtc, utcToLocalInput } from "../../utils/datetime";
+import { displayZone, formatDate, localInputToUtc, utcToLocalInput } from "../../utils/datetime";
+import { fromRule, toRule } from "../../utils/recurrence";
 import { Feedback, useAction } from "../account/useAction";
 import { ReminderList, reminderAt } from "./ReminderList";
+import { RepeatPicker } from "./RepeatPicker";
 
 const KINDS = { task: "Task", event: "Calendar event", reminder: "Reminder" } as const;
 
@@ -37,6 +39,10 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
       repeat_max: r.repeat_max,
     })) ?? [reminderAt(0)],
   );
+  const stored = fromRule(item?.rrule ?? null);
+  const [repeat, setRepeat] = useState(stored ?? { preset: "once" as const, every: 1 });
+  const [repeatTouched, setRepeatTouched] = useState(stored !== null);
+  const [until, setUntil] = useState(item?.rrule_until ? formatDate(item.rrule_until, zone) : "");
   const action = useAction("title");
   const parent = user.role !== "member";
 
@@ -53,6 +59,9 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
         location: location || null,
         start_at: localInputToUtc(start, zone),
         duration_minutes: duration ? Number(duration) : null,
+        ...(repeatTouched
+          ? { rrule: toRule(repeat, start), rrule_until: repeat.preset !== "once" && until ? until : null }
+          : {}),
         assignment_mode: mode,
         assignee_member_ids: assignees,
         grace_minutes: Number(grace) || 0,
@@ -94,6 +103,16 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
           onChange={(e) => setStart(e.target.value)}
         />
       </label>
+      {!repeatTouched && item?.rrule && <p className="muted">Repeats by a custom rule: {item.rrule}</p>}
+      <RepeatPicker
+        value={repeat}
+        until={until}
+        onChange={(next) => {
+          setRepeat(next);
+          setRepeatTouched(true);
+        }}
+        onUntil={setUntil}
+      />
       {type !== "reminder" && (
         <label>
           Duration in minutes
