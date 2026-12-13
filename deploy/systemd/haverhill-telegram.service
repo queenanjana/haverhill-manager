@@ -1,0 +1,23 @@
+[Unit]
+Description=haverhill-manager Telegram bot (long polling for Start links and Done/Snooze buttons)
+After=network-online.target haverhill-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=haverhill
+Group=haverhill
+Environment=DATABASE_PATH=/var/lib/haverhill/haverhill.db
+Environment=BACKUP_DIR=/var/lib/haverhill/backups
+EnvironmentFile=/etc/haverhill/haverhill.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings
+WorkingDirectory=/opt/haverhill/app/backend
+ExecStart=/opt/haverhill/venv/bin/python manage.py telegram_poll
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

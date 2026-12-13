@@ -32,6 +32,7 @@ app_ip="192.168.100.$((20 + slot * 2))"
 doubles_ip="192.168.100.$((21 + slot * 2))"
 https_port=$((8400 + slot))
 mail_port=$((8500 + slot))
+ntfy_port=$((8600 + slot))
 runs="$root/tests/test-runs"
 mkdir -p "$runs"
 
@@ -66,12 +67,23 @@ echo "staging-up: launching $doubles and $app"
 launch "$doubles" "$doubles_ip"
 launch "$app" "$app_ip"
 incus config device add -q "$remote:$app" https proxy listen="tcp:$vm_ip:$https_port" connect="tcp:$app_ip:443" nat=true
+incus config device add -q "$remote:$app" ntfy proxy listen="tcp:$vm_ip:$ntfy_port" connect="tcp:$app_ip:$ntfy_port" nat=true
 incus config device add -q "$remote:$doubles" mailapi proxy listen="tcp:$vm_ip:$mail_port" connect="tcp:$doubles_ip:8025" nat=true
 
 incus file push -q deploy/staging/doubles-setup.sh "$remote:$doubles/root/doubles-setup.sh"
 sms_token="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
 incus file push -q deploy/staging/sms-capture.py "$remote:$doubles/root/sms-capture.py"
-incus exec "$remote:$doubles" -- bash /root/doubles-setup.sh "$sms_token"
+telegram_token="$(python3 -c 'import secrets; print("1234:" + secrets.token_urlsafe(24))')"
+incus file push -q deploy/staging/channel-doubles.py "$remote:$doubles/root/channel-doubles.py"
+incus exec "$remote:$doubles" -- bash /root/doubles-setup.sh "$sms_token" "$telegram_token"
+vapid="$(uv run --quiet python -c 'import base64
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+key = ec.generate_private_key(ec.SECP256R1())
+b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+private = key.private_numbers().private_value.to_bytes(32, "big")
+public = key.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+print(b64(public), b64(private))')"
 
 secret="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
 envfile="$(mktemp)"
@@ -89,6 +101,13 @@ EMAIL_FROM=haverhill@staging.test
 SMS_PROVIDER=android_gateway
 SMS_GATEWAY_URL=http://$doubles_ip:8030
 SMS_GATEWAY_TOKEN=$sms_token
+TELEGRAM_BOT_TOKEN=$telegram_token
+TELEGRAM_BOT_USERNAME=HaverhillStagingBot
+TELEGRAM_API_BASE=http://$doubles_ip:8031
+NTFY_BASE_URL=https://$vm_ip:$ntfy_port
+VAPID_PUBLIC_KEY=${vapid% *}
+VAPID_PRIVATE_KEY=${vapid#* }
+VAPID_SUBJECT=mailto:haverhill@staging.test
 HAVERHILL_TEST_HOOKS=1
 ENV
 incus exec "$remote:$app" -- install -d -m 0755 /etc/haverhill
@@ -117,9 +136,11 @@ MAILPIT_URL=http://$vm_ip:$mail_port
 STAGING_APP_EXEC=incus exec $remote:$app --
 STAGING_DOUBLES_EXEC=incus exec $remote:$doubles --
 STAGING_APP_INTERNAL_URL=https://$app_ip
+NTFY_URL=https://$vm_ip:$ntfy_port
+PUSH_DOUBLE_URL=http://$doubles_ip:8031/push
 STAGING_REMOTE=$remote
 STAGING_APP=$app
 ENV
-printf 'services: %s (caddy, haverhill-web, haverhill-worker), %s (mailpit)\ndeploy: %s at %s\n' \
+printf 'services: %s (caddy, haverhill-web, haverhill-worker, haverhill-telegram, ntfy), %s (mailpit, sms-capture, channel-doubles)\ndeploy: %s at %s\n' \
   "$app" "$doubles" "$(basename "$tarball")" "$base" >"$runs/.staging"
 echo "staging-up: ready at $base (CA: ${ca#"$root"/})"
