@@ -10,6 +10,9 @@
     "test:unit": "npm --workspace frontend run test"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

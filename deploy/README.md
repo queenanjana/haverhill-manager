@@ -70,3 +70,32 @@ container usually sees the router's LAN address instead).
 `scripts/test/staging-up.sh` builds a release and installs it with the same `setup.sh` into fresh containers on
 Colima's Incus runtime (`brew install colima incus`); `scripts/test/staging-down.sh` deletes them. See
 `docs/plans/SPEC-001-plan.md` (Staging and local test execution).
+
+## Phones
+
+### Install the web app (any phone or computer)
+Open the server's address in the browser and choose **Install** (Chrome, Edge) or **Add to Home Screen** (Safari).
+The installed app keeps the last screens it showed, so they stay readable offline; changes need a connection.
+
+### Android app (sideloaded APK, works without Google services)
+The APK is a window on the household server. Reminders reach it through UnifiedPush, with the ntfy app as the
+distributor, so it works on GrapheneOS and other phones without Google Play services.
+
+Build it on the Mac (needs Android Studio or the Android SDK and a JDK 21 or newer):
+
+```bash
+HAVERHILL_SERVER_URL=https://192.168.1.20 HAVERHILL_KEYSTORE=$HOME/haverhill-release.jks HAVERHILL_KEYSTORE_PASSWORD=… scripts/android/build-apk.sh release
+```
+
+Create the keystore once with `keytool -genkeypair -keystore ~/haverhill-release.jks -alias haverhill -keyalg RSA
+-keysize 3072 -validity 10000` and keep it (and its password) safe: updates must be signed with the same key. The
+APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
+
+On each phone:
+1. Install the household CA certificate (see **Trusting the certificate on family devices** above).
+2. Install the **ntfy** app from F-Droid. In its settings, set the default server to the household ntfy address
+   (`https://<server>:<ntfy port>`).
+3. Copy the APK to the phone and install it (allow installs from that app when asked).
+4. Open Haverhill, allow notifications and sign in. The app registers with ntfy and tells the server; reminders then
+   show as Android notifications whenever the phone is at home or on the tailnet.
+5. Away from home without the tailnet, the app shows a **Not connected** screen with a **Try again** button.
