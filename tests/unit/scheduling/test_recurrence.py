@@ -60,7 +60,8 @@ def test_minutely_every_five_minutes_with_active_window(parent_client: Client, f
     zone = ZoneInfo("America/Edmonton")
     times = [o.scheduled_at.astimezone(zone) for o in Occurrence.objects.filter(item_id=ok["id"])]
     assert times and all("08:00" <= t.strftime("%H:%M") <= "09:00" for t in times)
-    assert len({t.date() for t in times}) >= 59 and len(times) <= 61 * 12
+    # Both window ends are inclusive, so a start on a five-minute mark gives 13 a day.
+    assert len({t.date() for t in times}) >= 59 and len(times) <= 61 * 13
 
 
 @pytest.mark.req("REQ-013")
