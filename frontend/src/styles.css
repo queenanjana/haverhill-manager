@@ -286,3 +286,10 @@ label.inline {
   gap: 0.35rem;
   margin-right: 1rem;
 }
+
+.offline {
+  background: #fef3c7;
+  color: #78350f;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
