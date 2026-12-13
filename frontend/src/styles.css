@@ -139,3 +139,35 @@ h2 {
   padding: 0.5rem 0;
   border-bottom: 1px solid #e5e7eb;
 }
+
+.nav.sub {
+  font-size: 0.95rem;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-done,
+.status-skipped,
+.status-acknowledged,
+.status-expired {
+  opacity: 0.6;
+}
+
+.status-missed {
+  color: #b91c1c;
+}

@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.db import transaction
+from members.models import Member
 
 from accounts.models import Invitation, MfaChallenge, User
 from accounts.services.delivery import send_link
@@ -95,8 +96,12 @@ def create(data: dict[str, Any], invited_by: User) -> Invitation:
     destination = normalize_destination(channel, data["destination"])
     if destination_taken(channel, destination):
         raise ProblemError(409, "Someone already uses that email address or mobile number.")
-    if data.get("member_id") is not None:
-        raise _field_error("member_id", "Unknown member profile.")
+    member_id = data.get("member_id")
+    if member_id is not None:
+        if not Member.objects.filter(pk=member_id, archived_at__isnull=True).exists():
+            raise _field_error("member_id", "Unknown member profile.")
+        if User.objects.filter(member_id=member_id).exists():
+            raise ProblemError(409, "That member profile already has an account.")
     current = now()
     Invitation.objects.filter(
         kind="invitation", destination=destination, accepted_at__isnull=True, revoked_at__isnull=True
@@ -141,6 +146,13 @@ def resend(invitation: Invitation) -> Invitation:
     return invitation
 
 
+def _unclaimed_member(member_id: str | None) -> Member | None:
+    if member_id is None:
+        return None
+    member = Member.objects.filter(pk=member_id).first()
+    return member if member is not None and not User.objects.filter(member=member).exists() else None
+
+
 @transaction.atomic
 def accept_new_person(challenge: MfaChallenge) -> User:
     """REQ-003: a correct code creates the invitee's active account and marks the invitation accepted."""
@@ -156,6 +168,7 @@ def accept_new_person(challenge: MfaChallenge) -> User:
         role=invitation.role,
         status="active",
         mfa_channel=invitation.channel,
+        member=_unclaimed_member(invitation.member_id),
         password=str(challenge.pending.get("password_hash", "")),
     )
     user.save()

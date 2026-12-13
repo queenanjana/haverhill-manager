@@ -1,29 +1,52 @@
-"""Acceptance tests for REQ-011 (SPEC-001).
+"""Acceptance tests for REQ-011 (SPEC-001): one test per acceptance criterion."""
 
-Pending until SPEC-001 is implemented; one test per acceptance criterion.
-"""
+import uuid
 
+import httpx
 import pytest
 
-pending = pytest.mark.skip(reason="SPEC-001 not implemented")
+from tests.acceptance.conftest import Account, create_account, create_item, create_member, in_hours, sign_in
+
+pending_notifications = pytest.mark.skip(reason="SPEC-001 not implemented (reminder delivery is SPEC-001-PHASE-05)")
 
 
 @pytest.mark.req("REQ-011")
-@pending
-def test_req011_c1_guardian_creates_member_display_name_colour() -> None:
+@pytest.mark.spec("SPEC-001")
+def test_req011_c1_guardian_creates_member_display_name_colour(
+    base_url: str, client: httpx.Client, admin_account: Account
+) -> None:
     """REQ-011 criterion 1: WHEN a guardian creates a member with a display name and colour THE SYSTEM SHALL return it with a UUID."""
-    raise NotImplementedError
+    guardian = create_account(base_url, admin_account, "guardian", "mom")
+    assert sign_in(client, guardian).status_code == 200
+    response = client.post("/v1/members", json={"display_name": "Maya", "colour": "#7C3AED"})
+    assert response.status_code == 201
+    body = response.json()
+    assert uuid.UUID(body["id"]) and body["display_name"] == "Maya" and body["colour"] == "#7C3AED"
+    assert client.get(f"/v1/members/{body['id']}").status_code == 200
 
 
 @pytest.mark.req("REQ-011")
-@pending
-def test_req011_c2_member_history_deleted() -> None:
+@pytest.mark.spec("SPEC-001")
+def test_req011_c2_member_history_deleted(admin_client: httpx.Client) -> None:
     """REQ-011 criterion 2: WHEN a member with history is deleted THE SYSTEM SHALL archive it instead, keeping its history in reports."""
-    raise NotImplementedError
+    member = create_member(admin_client, "Sam")
+    item = create_item(
+        admin_client, type="task", title="Feed the cat", start_at=in_hours(-3), grace_minutes=0,
+        assignee_member_ids=[member["id"]],
+    )  # fmt: skip
+    assert admin_client.delete(f"/v1/members/{member['id']}").status_code == 204
+    archived = admin_client.get(f"/v1/members/{member['id']}")
+    assert archived.status_code == 200 and archived.json()["archived_at"] is not None
+    listed = [m["id"] for m in admin_client.get("/v1/members").json()["data"]]
+    assert member["id"] not in listed
+    history = admin_client.get(
+        "/v1/occurrences", params={"from": in_hours(-24), "to": in_hours(1), "item_id": item["id"], "type": "task"}
+    ).json()["data"]
+    assert len(history) == 1 and history[0]["member"]["id"] == member["id"]
 
 
 @pytest.mark.req("REQ-011")
-@pending
+@pending_notifications
 def test_req011_c3_member_no_linked_account() -> None:
     """REQ-011 criterion 3: WHEN a member has no linked account THE SYSTEM SHALL send that member's reminders to its watchers."""
     raise NotImplementedError

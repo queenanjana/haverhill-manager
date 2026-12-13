@@ -16,7 +16,9 @@ import subprocess
 import time
 import uuid
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -276,3 +278,82 @@ def sign_in(c: httpx.Client, account: Account, trust_device: bool = False) -> ht
             "trust_device": trust_device,
         },
     )
+
+
+# --- family members, items and the agenda (REQ-011 onward) ---------------------------------------------------------
+def stamp(at: datetime) -> str:
+    return at.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def in_hours(hours: float) -> str:
+    """A UTC timestamp `hours` from now (real time; tests that move the clock say so)."""
+    return stamp(datetime.now(UTC) + timedelta(hours=hours))
+
+
+def create_member(c: httpx.Client, name: str, colour: str = "#7C3AED") -> dict[str, Any]:
+    response = c.post("/v1/members", json={"display_name": f"{name} {uuid.uuid4().hex[:6]}", "colour": colour})
+    assert response.status_code == 201, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def member_account(base: str, admin: Account, member_id: str, label: str = "kid") -> Account:
+    """A `member` sign-in linked to an existing member profile."""
+    with new_client(base) as c:
+        assert sign_in(c, admin).status_code == 200
+        email = unique_email(label)
+        response = c.post(
+            "/v1/invitations",
+            json={"channel": "email", "destination": email, "role": "member", "member_id": member_id},
+        )
+        assert response.status_code == 201, response.text
+        token = setup_link_token(latest_email_text(email))
+    return accept(base, token, email)
+
+
+def create_item(c: httpx.Client, **fields: Any) -> dict[str, Any]:
+    response = c.post("/v1/items", json=fields)
+    assert response.status_code == 201, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def agenda(
+    c: httpx.Client, hours_back: float = 48, hours_ahead: float = 24 * 7, **filters: str
+) -> list[dict[str, Any]]:
+    params = {"from": in_hours(-hours_back), "to": in_hours(hours_ahead)} | filters
+    response = c.get("/v1/occurrences", params=params)
+    assert response.status_code == 200, response.text
+    rows: list[dict[str, Any]] = response.json()["data"]
+    return rows
+
+
+def of_item(rows: list[dict[str, Any]], item_id: str) -> list[dict[str, Any]]:
+    return [row for row in rows if row["item"]["id"] == item_id]
+
+
+@pytest.fixture
+def admin_client(base_url: str, admin_account: Account) -> Iterator[httpx.Client]:
+    with new_client(base_url) as c:
+        assert sign_in(c, admin_account).status_code == 200
+        yield c
+
+
+# --- screens (Playwright) ----------------------------------------------------------------------------------------
+@contextmanager
+def browser_page(base: str, c: httpx.Client) -> Iterator[Any]:
+    """A Chromium page carrying the session of the signed-in client `c`. Staging uses its own internal CA, which
+    the bundled browser cannot load, so certificate errors are ignored for staging only."""
+    from playwright._impl._api_structures import SetCookieParam
+    from playwright.sync_api import sync_playwright
+
+    host = httpx.URL(base).host
+    cookies: list[SetCookieParam] = [{"name": k, "value": v, "domain": host, "path": "/"} for k, v in c.cookies.items()]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(base_url=base, ignore_https_errors=True)
+        context.add_cookies(cookies)
+        try:
+            yield context.new_page()
+        finally:
+            browser.close()

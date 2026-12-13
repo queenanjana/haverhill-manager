@@ -7,6 +7,8 @@ from core import views as core_views
 
 urlpatterns = [
     path("v1/", include("accounts.urls")),
+    path("v1/", include("members.urls")),
+    path("v1/", include("scheduling.urls")),
     path("v1/health", core_views.health, name="health"),
 ]
 if settings.TEST_HOOKS_ENABLED:

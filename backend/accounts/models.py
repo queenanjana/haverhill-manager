@@ -33,6 +33,9 @@ class User(AbstractBaseUser):
     status = models.CharField(max_length=10, choices=USER_STATUSES, default="active")
     mfa_channel = models.CharField(max_length=5, choices=CHANNELS, default="email")
     timezone = models.CharField(max_length=64, null=True, blank=True)
+    member = models.OneToOneField(
+        "members.Member", null=True, blank=True, on_delete=models.SET_NULL, related_name="linked_user"
+    )
     last_login_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
