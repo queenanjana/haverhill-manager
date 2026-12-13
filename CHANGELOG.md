@@ -3,6 +3,7 @@
 Newest first. ISO 8601 UTC. Each phase adds an entry naming its phase ID.
 
 ## Unreleased
+- 2026-12-13T05:42:17.695Z: SPEC-001-PHASE-05 (#7): reminder notifications on ntfy, Telegram, email, SMS and browser push, with repeats, quiet hours, retries, watchers for members without accounts, the Notifications screen, a self-hosted ntfy server and a Telegram bot.
 - 2026-12-13T05:27:37.000Z: SPEC-001-PHASE-04 (#6): repeating tasks, events and reminders in household time, chore rotation and shared chores, quick add for kids, editing your own items, and a message to a kid when a parent changes their item.
 - 2026-12-13T05:17:31.000Z: SPEC-001-PHASE-03 (#5): family members, one-off tasks with linked calendar events and reminders, calendar events, standalone reminders, the agenda with missed and expired handling, complete/skip/undo/reschedule/acknowledge/cancel, and the parent console with Today.
 - 2026-12-13T05:05:32.000Z: SPEC-001-PHASE-02 (#4): invite the family. Invitations by email or SMS with revoke and re-send, accepting them, password reset, role checks with a /v1/admin/ guard, My account (verified contact changes, time zone, password, trusted devices), and a staging SMS double.
