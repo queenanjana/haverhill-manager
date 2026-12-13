@@ -15,7 +15,11 @@ RETRY_STATUSES = {429, 502, 503, 504}
 MAX_ATTEMPTS = 3
 
 
-def post(url: str, label: str, attempts: int = MAX_ATTEMPTS, **kwargs: object) -> httpx.Response:
+def post(
+    url: str, label: str, attempts: int = MAX_ATTEMPTS, answer_last: bool = False, **kwargs: object
+) -> httpx.Response:
+    """With `answer_last`, a provider that still answers 429 or 502-504 after the last attempt has its response
+    returned, so the client can report the provider's own reason instead of only the status code."""
     last_error = "no attempt"
     for attempt in range(1, attempts + 1):
         started = time.monotonic()
@@ -34,7 +38,7 @@ def post(url: str, label: str, attempts: int = MAX_ATTEMPTS, **kwargs: object) -
                 (time.monotonic() - started) * 1000,
                 attempt,
             )
-            if response.status_code not in RETRY_STATUSES:
+            if response.status_code not in RETRY_STATUSES or (answer_last and attempt == attempts):
                 return response
             last_error = f"HTTP {response.status_code}"
             retry_after = response.headers.get("Retry-After", "")

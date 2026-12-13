@@ -6,6 +6,7 @@ from typing import Any
 from django.http import HttpRequest
 
 from core.clock import now
+from core.ids import uuid7
 from core.models import AuditEvent
 
 logger = logging.getLogger(__name__)
@@ -25,8 +26,9 @@ def record(
     ip: str | None = None,
     **metadata: Any,
 ) -> None:
+    at = now()
     AuditEvent.objects.create(
-        actor_user_id=actor_id, action=action, target_type=target_type, target_id=target_id, ip=ip,
-        metadata=metadata, created_at=now(),
+        id=uuid7(at), actor_user_id=actor_id, action=action, target_type=target_type, target_id=target_id, ip=ip,
+        metadata=metadata, created_at=at,
     )  # fmt: skip
     logger.info("audit %s by %s on %s:%s", action, actor_id, target_type, target_id)

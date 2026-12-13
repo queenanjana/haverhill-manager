@@ -57,9 +57,19 @@ def verify() -> str | bool:
     return os.environ.get("ACCEPTANCE_CA_BUNDLE") or True
 
 
+class BrowserClient(httpx.Client):
+    """An httpx client that may be used in a `with` block after its first request: httpx 0.29 refuses to enter a
+    client that is already open, and `new_client` opens it to fetch the CSRF cookie."""
+
+    def __enter__(self) -> "BrowserClient":
+        return self
+
+
 def new_client(base: str) -> httpx.Client:
     """A browser-like client: cookie jar, Origin header and the CSRF token echoed on unsafe requests."""
-    client = httpx.Client(base_url=base, verify=verify(), timeout=30.0, headers={"Origin": base, "Referer": base + "/"})
+    client = BrowserClient(
+        base_url=base, verify=verify(), timeout=30.0, headers={"Origin": base, "Referer": base + "/"}
+    )
 
     def add_csrf(request: httpx.Request) -> None:
         token = client.cookies.get("csrftoken")

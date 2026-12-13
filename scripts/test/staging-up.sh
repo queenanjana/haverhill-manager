@@ -134,8 +134,8 @@ cat >"$runs/staging.env" <<ENV
 ACCEPTANCE_BASE_URL=$base
 ACCEPTANCE_CA_BUNDLE=$ca
 MAILPIT_URL=http://$vm_ip:$mail_port
-STAGING_APP_EXEC=incus exec $remote:$app --
-STAGING_DOUBLES_EXEC=incus exec $remote:$doubles --
+STAGING_APP_EXEC=incus exec $remote:$app --cwd /tmp --
+STAGING_DOUBLES_EXEC=incus exec $remote:$doubles --cwd /tmp --
 STAGING_APP_INTERNAL_URL=https://$app_ip
 NTFY_URL=https://$vm_ip:$ntfy_port
 PUSH_DOUBLE_URL=http://$doubles_ip:8031/push

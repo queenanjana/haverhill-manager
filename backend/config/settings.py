@@ -134,6 +134,7 @@ STATIC_ROOT = env("STATIC_ROOT") or str(REPO_DIR / "var" / "static")
 FRONTEND_DIST = Path(env("FRONTEND_DIST") or str(REPO_DIR / "frontend" / "dist"))
 STATICFILES_DIRS = [FRONTEND_DIST] if FRONTEND_DIST.is_dir() else []
 WHITENOISE_ROOT = str(FRONTEND_DIST) if FRONTEND_DIST.is_dir() else None
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}  # REQ-030: browsers need it to install the app
 
 _email_port = int(env("EMAIL_PORT", "587"))
 MAILERS = {
