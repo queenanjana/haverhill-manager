@@ -99,7 +99,7 @@ HUEY = {
     "name": "haverhill",
     "filename": env("HUEY_DATABASE_PATH") or str(Path(DATABASE_PATH).with_name("huey.db")),
     "immediate": env_bool("HUEY_IMMEDIATE"),
-    "consumer": {"workers": 1, "worker_type": "thread", "periodic": True},
+    "consumer": {"workers": 4, "worker_type": "thread", "periodic": True},
 }
 
 AUTH_USER_MODEL = "accounts.User"
@@ -156,6 +156,17 @@ TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER")
 TWILIO_BASE_URL = env("TWILIO_BASE_URL", "https://api.twilio.com")
 SMS_GATEWAY_URL = env("SMS_GATEWAY_URL")
 SMS_GATEWAY_TOKEN = env("SMS_GATEWAY_TOKEN")
+
+# Reminder channels (REQ-018 to REQ-020, REQ-033, REQ-034). Each is off when its settings are empty.
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME")
+TELEGRAM_API_BASE = env("TELEGRAM_API_BASE", "https://api.telegram.org").rstrip("/")
+NTFY_BASE_URL = env("NTFY_BASE_URL").rstrip("/")
+NTFY_INTERNAL_URL = env("NTFY_INTERNAL_URL", "http://127.0.0.1:2586").rstrip("/")
+NTFY_ADMIN_TOKEN = env("NTFY_ADMIN_TOKEN")
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
+VAPID_SUBJECT = env("VAPID_SUBJECT", "mailto:haverhill@localhost")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.SessionAuthentication"],

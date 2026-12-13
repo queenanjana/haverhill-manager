@@ -3,17 +3,42 @@
 import httpx
 import pytest
 
-from tests.acceptance.conftest import agenda, create_item, create_member, in_hours, of_item, set_clock
+from tests.acceptance.conftest import (
+    Account,
+    agenda,
+    create_item,
+    create_member,
+    in_hours,
+    member_account,
+    new_client,
+    ntfy_messages,
+    of_item,
+    save_channels,
+    set_clock,
+    sign_in,
+    wait_for,
+)
 
-pending_notifications = pytest.mark.skip(reason="SPEC-001 not implemented (reminder delivery is SPEC-001-PHASE-05)")
 HOUR = 3600
 
 
 @pytest.mark.req("REQ-042")
-@pending_notifications
-def test_req042_c1_standalone_reminder_s_time_arrives() -> None:
+@pytest.mark.spec("SPEC-001")
+def test_req042_c1_standalone_reminder_s_time_arrives(
+    base_url: str, admin_client: httpx.Client, admin_account: Account
+) -> None:
     """REQ-042 criterion 1: WHEN a standalone reminder's time arrives THE SYSTEM SHALL notify its member on their channels."""
-    raise NotImplementedError
+    member = create_member(admin_client, "Maya")
+    kid = member_account(base_url, admin_account, member["id"])
+    with new_client(base_url) as c:
+        assert sign_in(c, kid).status_code == 200
+        url = c.post("/v1/me/ntfy-subscriptions", json={"platform": "ntfy_app"}).json()["subscribe_url"]
+        save_channels(c, ["ntfy"])
+    title = f"Study for the science test {member['id'][-6:]}"
+    create_item(
+        admin_client, type="reminder", title=title, start_at=in_hours(40 / 3600), assignee_member_ids=[member["id"]]
+    )
+    assert wait_for(lambda: [m for m in ntfy_messages(url) if m.get("title") == title])
 
 
 @pytest.mark.req("REQ-042")

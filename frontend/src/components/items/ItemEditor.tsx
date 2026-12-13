@@ -43,6 +43,8 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
   const [repeat, setRepeat] = useState(stored ?? { preset: "once" as const, every: 1 });
   const [repeatTouched, setRepeatTouched] = useState(stored !== null);
   const [until, setUntil] = useState(item?.rrule_until ? formatDate(item.rrule_until, zone) : "");
+  const [nagEvery, setNagEvery] = useState(String(item?.repeat_every_minutes ?? ""));
+  const [nagMax, setNagMax] = useState(String(item?.repeat_max ?? ""));
   const action = useAction("title");
   const parent = user.role !== "member";
 
@@ -67,6 +69,12 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
         grace_minutes: Number(grace) || 0,
         ...(type === "task" && parent ? { counts_for_rewards: counts } : {}),
         ...(type !== "reminder" ? { reminders } : {}),
+        ...(type === "reminder"
+          ? {
+              repeat_every_minutes: nagEvery ? Number(nagEvery) : null,
+              repeat_max: nagMax ? Number(nagMax) : null,
+            }
+          : {}),
       };
       if (item) await updateItem(item, { ...input, type: undefined });
       else await createItem(input);
@@ -173,6 +181,32 @@ export function ItemEditor({ user, members, item, onSaved }: Props) {
         </label>
       )}
       {type !== "reminder" && <ReminderList value={reminders} onChange={setReminders} />}
+      {type === "reminder" && (
+        <fieldset>
+          <legend>Remind again until I say got it</legend>
+          <label>
+            Every how many minutes
+            <input
+              name="repeat_every_minutes"
+              type="number"
+              min={1}
+              value={nagEvery}
+              onChange={(e) => setNagEvery(e.target.value)}
+            />
+          </label>
+          <label>
+            At most how many times
+            <input
+              name="repeat_max"
+              type="number"
+              min={1}
+              max={50}
+              value={nagMax}
+              onChange={(e) => setNagMax(e.target.value)}
+            />
+          </label>
+        </fieldset>
+      )}
       <label>
         Notes
         <textarea name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} />

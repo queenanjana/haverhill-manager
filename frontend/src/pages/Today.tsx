@@ -19,7 +19,7 @@ const KEY = ["today"] as const;
 /** Linked reminders and task-owned calendar entries are shown through their task, not twice. */
 const shown = (o: Occurrence): boolean => o.item.parent_item_id === null;
 
-function Row({ occurrence, zone }: { occurrence: Occurrence; zone: string }) {
+export function Row({ occurrence, zone }: { occurrence: Occurrence; zone: string }) {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: KEY });
   const act = useMutation({ mutationFn: (action: () => Promise<unknown>) => action(), onSettled: refresh });

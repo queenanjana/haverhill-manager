@@ -3,7 +3,8 @@
 #   setup.sh /path/to/haverhill-<version>.tar.gz
 # Needs /etc/haverhill/haverhill.env first (copy .env.example and fill it in). Installs Caddy (internal CA for
 # HTTPS on the LAN address), the app in /opt/haverhill, data in /var/lib/haverhill, and three systemd services:
-# caddy, haverhill-web (gunicorn; applies migrations on start) and haverhill-worker (Huey).
+# caddy, haverhill-web (gunicorn; applies migrations on start), haverhill-worker (Huey) and haverhill-telegram
+# (Telegram long polling; idle without a bot token), plus ntfy when NTFY_BASE_URL is set (lxc/ntfy-setup.sh).
 set -euo pipefail
 
 release="${1:?usage: setup.sh <release tarball>}"
@@ -61,6 +62,8 @@ haverhill-manage collectstatic --noinput -v 0
 
 install -m 0644 "$app_home/app/deploy/systemd/haverhill-web.service" /etc/systemd/system/
 install -m 0644 "$app_home/app/deploy/systemd/haverhill-worker.service" /etc/systemd/system/
+install -m 0644 "$app_home/app/deploy/systemd/haverhill-telegram.service" /etc/systemd/system/
+bash "$app_home/app/deploy/lxc/ntfy-setup.sh" "$env_file"
 
 # Caddy: HTTPS with its internal CA for each site address (the LAN IP, optional names).
 # shellcheck disable=SC1090
@@ -70,9 +73,23 @@ sites="${CADDY_SITE_ADDRESSES:-$public_host}"
 site_list="$(tr ' ' '\n' <<<"$sites" | sed '/^$/d; s#^#https://#' | paste -sd, - | sed 's/,/, /g')"
 sed -e "s#@SITES@#$site_list#" -e "s#@DEFAULT_SNI@#${CADDY_DEFAULT_SNI:-$public_host}#" \
   "$app_home/app/deploy/lxc/Caddyfile.template" >/etc/caddy/Caddyfile
+if [ -n "${NTFY_BASE_URL:-}" ]; then
+  ntfy_port="$(printf '%s' "$NTFY_BASE_URL" | sed -nE 's#^https://[^:/]+:([0-9]+).*#\1#p')"
+  ntfy_sites="$(tr ' ' '\n' <<<"$sites" | sed "/^$/d; s#^#https://#; s#\$#:${ntfy_port:-8443}#" | paste -sd, - | sed 's/,/, /g')"
+  cat >>/etc/caddy/Caddyfile <<CADDY
+
+# ntfy (REQ-033) on its own port: phones subscribe to their private topic here.
+$ntfy_sites {
+	tls internal
+	reverse_proxy 127.0.0.1:2586 {
+		flush_interval -1
+	}
+}
+CADDY
+fi
 
 systemctl daemon-reload
-systemctl enable -q caddy haverhill-web haverhill-worker
-systemctl restart haverhill-web haverhill-worker
+systemctl enable -q caddy haverhill-web haverhill-worker haverhill-telegram
+systemctl restart haverhill-web haverhill-worker haverhill-telegram
 systemctl reload-or-restart caddy
 echo "setup.sh: installed $(basename "$release"); root certificate: https://$public_host/ca.crt"

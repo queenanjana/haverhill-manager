@@ -5,7 +5,9 @@ Pending until SPEC-001 is implemented; one test per acceptance criterion.
 
 import pytest
 
-pending = pytest.mark.skip(reason="SPEC-001 not implemented")
+pending = pytest.mark.skip(
+    reason="SPEC-001 not implemented (the provider is changed through the admin settings, SPEC-001-PHASE-08)"
+)
 
 
 @pytest.mark.req("REQ-035")

@@ -3,20 +3,13 @@
 Every call has connect and read timeouts and retries network errors, 429 and 502-504 with backoff.
 """
 
-import logging
-import random
-import time
 from typing import Protocol
 
-import httpx
 from django.conf import settings
 
+from core.settings_service import get_setting
 from notifications.clients.errors import DeliveryError
-
-logger = logging.getLogger(__name__)
-TIMEOUT = httpx.Timeout(10.0, connect=5.0)
-RETRY_STATUSES = {429, 502, 503, 504}
-MAX_ATTEMPTS = 3
+from notifications.clients.http import post
 
 
 class SmsProvider(Protocol):
@@ -25,41 +18,11 @@ class SmsProvider(Protocol):
     def send(self, to: str, body: str) -> str: ...
 
 
-def _post(url: str, attempts: int = MAX_ATTEMPTS, **kwargs: object) -> httpx.Response:
-    last_error = "no attempt"
-    for attempt in range(1, attempts + 1):
-        started = time.monotonic()
-        try:
-            response = httpx.post(url, timeout=TIMEOUT, **kwargs)  # type: ignore[arg-type]  # kwargs forwarded
-        except httpx.TransportError as exc:
-            last_error = type(exc).__name__
-            logger.warning("SMS POST %s attempt %d failed: %s", httpx.URL(url).host, attempt, last_error)
-        else:
-            logger.info(
-                "SMS POST %s%s -> %d in %.0f ms (attempt %d)",
-                httpx.URL(url).host,
-                httpx.URL(url).path,
-                response.status_code,
-                (time.monotonic() - started) * 1000,
-                attempt,
-            )
-            if response.status_code not in RETRY_STATUSES:
-                return response
-            last_error = f"HTTP {response.status_code}"
-            retry_after = response.headers.get("Retry-After", "")
-            if retry_after.isdigit() and attempt < attempts:
-                time.sleep(min(int(retry_after), 10))
-                continue
-        if attempt < attempts:
-            time.sleep(min(2 ** (attempt - 1) + random.random(), 10))  # noqa: S311  # jitter, not crypto
-    raise DeliveryError(f"SMS provider unreachable: {last_error}", retryable=True)
-
-
 class NoSms:
     name = "none"
 
     def send(self, to: str, body: str) -> str:
-        raise DeliveryError("SMS is turned off (SMS_PROVIDER=none)")
+        raise DeliveryError("SMS is turned off (the SMS provider is none)")
 
 
 class Twilio:
@@ -68,8 +31,9 @@ class Twilio:
     def send(self, to: str, body: str) -> str:
         sid = settings.TWILIO_ACCOUNT_SID
         url = f"{settings.TWILIO_BASE_URL}/2010-04-01/Accounts/{sid}/Messages.json"
-        response = _post(
+        response = post(
             url,
+            "Twilio",
             auth=(sid, settings.TWILIO_AUTH_TOKEN),
             data={"To": to, "From": settings.TWILIO_FROM_NUMBER, "Body": body},
         )
@@ -86,8 +50,9 @@ class AndroidGateway:
     name = "android_gateway"
 
     def send(self, to: str, body: str) -> str:
-        response = _post(
+        response = post(
             f"{settings.SMS_GATEWAY_URL.rstrip('/')}/messages",
+            "SMS gateway",
             headers={"Authorization": f"Bearer {settings.SMS_GATEWAY_TOKEN}"},
             json={"to": to, "message": body},
         )
@@ -106,7 +71,9 @@ PROVIDERS: dict[str, type[NoSms] | type[Twilio] | type[AndroidGateway]] = {
 
 
 def provider(name: str | None = None) -> SmsProvider:
-    chosen = name or settings.SMS_PROVIDER or "none"
+    """REQ-035: the admin's `sms_provider` setting wins over the environment, read on every message so a change
+    applies to the next one without a restart."""
+    chosen = name or get_setting("sms_provider") or settings.SMS_PROVIDER or "none"
     return PROVIDERS.get(chosen, NoSms)()
 
 

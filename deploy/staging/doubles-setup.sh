@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Staging test doubles container (run as root inside Debian 12): Mailpit captures all email (SMTP on 1025,
-# API on 8025) and sms-capture.py fakes the Android SMS gateway (port 8030). Never used in production.
-# Usage: doubles-setup.sh <sms-capture-token>
+# API on 8025), sms-capture.py fakes the Android SMS gateway (port 8030) and channel-doubles.py fakes the Telegram
+# Bot API and a browser push service (port 8031). Never used in production.
+# Usage: doubles-setup.sh <sms-capture-token> <telegram-bot-token>
 set -euo pipefail
-sms_token="${1:?usage: doubles-setup.sh <sms-capture-token>}"
+sms_token="${1:?usage: doubles-setup.sh <sms-capture-token> <telegram-bot-token>}"
+telegram_token="${2:?usage: doubles-setup.sh <sms-capture-token> <telegram-bot-token>}"
 mailpit_version=v1.35.0
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -53,3 +55,20 @@ UNIT
 systemctl daemon-reload
 systemctl enable -q --now sms-capture
 systemctl restart sms-capture
+install -m 0755 /root/channel-doubles.py /usr/local/bin/channel-doubles
+cat >/etc/systemd/system/channel-doubles.service <<UNIT
+[Unit]
+Description=Staging Telegram and web push doubles
+After=network-online.target
+
+[Service]
+Environment=TELEGRAM_DOUBLE_TOKEN=$telegram_token
+ExecStart=/usr/bin/python3 /usr/local/bin/channel-doubles
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable -q --now channel-doubles
+systemctl restart channel-doubles

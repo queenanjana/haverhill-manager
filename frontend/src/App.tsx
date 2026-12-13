@@ -8,6 +8,8 @@ import { ConsoleMembers } from "./pages/console/ConsoleMembers";
 import { ConsoleSchedules } from "./pages/console/ConsoleSchedules";
 import { ItemPage } from "./pages/ItemPage";
 import { MyAccount } from "./pages/MyAccount";
+import { NotificationSettings } from "./pages/NotificationSettings";
+import { OccurrencePage } from "./pages/OccurrencePage";
 import { PasswordReset } from "./pages/PasswordReset";
 import { QuickAdd } from "./pages/QuickAdd";
 import { SignIn } from "./pages/SignIn";
@@ -24,6 +26,8 @@ export function App() {
           <Route path="/invite/:token" element={<AcceptInvitation />} />
           <Route path="/password-reset" element={<PasswordReset />} />
           <Route path="/account" element={<MyAccount />} />
+          <Route path="/account/notifications" element={<NotificationSettings />} />
+          <Route path="/occurrences/:occurrenceId" element={<OccurrencePage />} />
           <Route path="/add" element={<QuickAdd />} />
           <Route path="/items/:itemId" element={<ItemPage />} />
           <Route path="/console" element={<Navigate to="/console/schedules" replace />} />

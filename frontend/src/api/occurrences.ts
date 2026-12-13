@@ -41,3 +41,7 @@ export const acknowledgeOccurrence = (id: string) => post(id, "acknowledgements"
 export async function undoCompletion(id: string): Promise<void> {
   await api("DELETE", `/occurrences/${encodeURIComponent(id)}/completions/current`, z.null());
 }
+
+export async function getOccurrence(id: string): Promise<Occurrence> {
+  return (await api("GET", `/occurrences/${encodeURIComponent(id)}`, occurrenceSchema)).data;
+}

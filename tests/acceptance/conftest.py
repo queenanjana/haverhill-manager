@@ -368,3 +368,67 @@ def household_zone(base: str, zone: str) -> Iterator[None]:
             yield
         finally:
             hooks.delete("/v1/test-hooks/household-timezone")
+
+
+# --- reminder channels (REQ-018 onward): doubles and the ntfy server ----------------------------------------------
+def wait_for(check: Callable[[], Any], timeout: float = 150.0, every: float = 2.0) -> Any:
+    """Poll `check` until it returns something truthy; reminders go out on the worker's minute ticks."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        found = check()
+        if found:
+            return found
+        time.sleep(every)
+    raise AssertionError(f"nothing within {timeout} s")
+
+
+def _doubles_json(path: str, **query: str) -> dict[str, Any]:
+    args = ["curl", "-fsS", "--get"]
+    for key, value in query.items():
+        args += ["--data-urlencode", f"{key}={value}"]
+    result = run_in_doubles(*args, f"http://127.0.0.1:8031{path}")
+    assert result.returncode == 0, result.stderr
+    body: dict[str, Any] = json.loads(result.stdout)
+    return body
+
+
+def telegram_messages(chat_id: int) -> list[dict[str, Any]]:
+    messages: list[dict[str, Any]] = _doubles_json("/test/telegram/messages", chat_id=str(chat_id))["messages"]
+    return messages
+
+
+def telegram_answers() -> list[dict[str, Any]]:
+    answers: list[dict[str, Any]] = _doubles_json("/test/telegram/answers")["answers"]
+    return answers
+
+
+def telegram_update(update: dict[str, Any]) -> None:
+    """A Telegram user doing something (pressing Start or a button), delivered to the bot by the double."""
+    result = run_in_doubles(
+        "curl", "-fsS", "-X", "POST", "-H", "Content-Type: application/json", "--data", json.dumps(update),
+        "http://127.0.0.1:8031/test/telegram/updates",
+    )  # fmt: skip
+    assert result.returncode == 0, result.stderr
+
+
+def pushes_to(name: str) -> list[dict[str, Any]]:
+    pushes: list[dict[str, Any]] = _doubles_json("/test/push", name=name)["pushes"]
+    return pushes
+
+
+def ntfy_messages(subscribe_url: str) -> list[dict[str, Any]]:
+    """Messages cached on a topic, read the way a phone would (anyone who knows the topic may read it)."""
+    with httpx.Client(verify=verify(), timeout=15.0) as c:
+        response = c.get(f"{subscribe_url}/json", params={"poll": "1", "since": "all"})
+    assert response.status_code == 200, response.text
+    return [json.loads(line) for line in response.text.splitlines() if line.strip()]
+
+
+def save_channels(c: httpx.Client, reminder: list[str], **quiet: str | None) -> None:
+    body = {"channels_by_type": {"task": reminder, "event": reminder, "reminder": reminder}} | quiet
+    response = c.put("/v1/me/notification-preferences", json=body)
+    assert response.status_code == 200, response.text
+
+
+def emails_after(address: str, since: datetime) -> list[dict[str, Any]]:
+    return [m for m in emails_to(address) if datetime.fromisoformat(m["Created"].replace("Z", "+00:00")) >= since]

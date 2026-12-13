@@ -8,10 +8,12 @@ from django.test import override_settings
 from notifications.clients import sms
 from notifications.clients.errors import DeliveryError
 
+pytestmark = pytest.mark.django_db  # the provider setting lives in the settings table (REQ-035)
+
 
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("notifications.clients.sms.time.sleep", lambda seconds: None)
+    monkeypatch.setattr("notifications.clients.http.time.sleep", lambda seconds: None)
 
 
 @pytest.mark.req("REQ-004")

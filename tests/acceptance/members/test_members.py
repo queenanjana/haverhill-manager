@@ -1,13 +1,21 @@
 """Acceptance tests for REQ-011 (SPEC-001): one test per acceptance criterion."""
 
 import uuid
+from datetime import UTC, datetime
 
 import httpx
 import pytest
 
-from tests.acceptance.conftest import Account, create_account, create_item, create_member, in_hours, sign_in
-
-pending_notifications = pytest.mark.skip(reason="SPEC-001 not implemented (reminder delivery is SPEC-001-PHASE-05)")
+from tests.acceptance.conftest import (
+    Account,
+    create_account,
+    create_item,
+    create_member,
+    emails_after,
+    in_hours,
+    sign_in,
+    wait_for,
+)
 
 
 @pytest.mark.req("REQ-011")
@@ -46,7 +54,15 @@ def test_req011_c2_member_history_deleted(admin_client: httpx.Client) -> None:
 
 
 @pytest.mark.req("REQ-011")
-@pending_notifications
-def test_req011_c3_member_no_linked_account() -> None:
+@pytest.mark.spec("SPEC-001")
+def test_req011_c3_member_no_linked_account(admin_client: httpx.Client, admin_account: Account) -> None:
     """REQ-011 criterion 3: WHEN a member has no linked account THE SYSTEM SHALL send that member's reminders to its watchers."""
-    raise NotImplementedError
+    since = datetime.now(UTC)
+    member = admin_client.post(
+        "/v1/members", json={"display_name": "Baby Sam", "watcher_user_ids": [admin_account.user_id]}
+    ).json()  # fmt: skip
+    title = f"Bottle {member['id'][-6:]}"
+    create_item(
+        admin_client, type="reminder", title=title, start_at=in_hours(40 / 3600), assignee_member_ids=[member["id"]]
+    )
+    wait_for(lambda: [m for m in emails_after(admin_account.email, since) if m["Subject"] == title])
