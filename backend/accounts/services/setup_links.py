@@ -19,11 +19,14 @@ def link_url(token: str) -> str:
 def create_setup_link(user: User) -> str:
     """Revoke the user's earlier unused links and issue a new one; returns the URL."""
     current = now()
-    Invitation.objects.filter(user=user, accepted_at__isnull=True, revoked_at__isnull=True).update(revoked_at=current)
+    Invitation.objects.filter(kind="setup", user=user, accepted_at__isnull=True, revoked_at__isnull=True).update(
+        revoked_at=current
+    )
     token = new_token()
     channel = "email" if user.email else "sms"
     destination = user.email or user.phone_e164 or ""
     Invitation.objects.create(
+        kind="setup",
         channel=channel,
         destination=destination,
         role=user.role,

@@ -69,7 +69,9 @@ incus config device add -q "$remote:$app" https proxy listen="tcp:$vm_ip:$https_
 incus config device add -q "$remote:$doubles" mailapi proxy listen="tcp:$vm_ip:$mail_port" connect="tcp:$doubles_ip:8025" nat=true
 
 incus file push -q deploy/staging/doubles-setup.sh "$remote:$doubles/root/doubles-setup.sh"
-incus exec "$remote:$doubles" -- bash /root/doubles-setup.sh
+sms_token="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+incus file push -q deploy/staging/sms-capture.py "$remote:$doubles/root/sms-capture.py"
+incus exec "$remote:$doubles" -- bash /root/doubles-setup.sh "$sms_token"
 
 secret="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
 envfile="$(mktemp)"
@@ -84,7 +86,9 @@ EMAIL_HOST=$doubles_ip
 EMAIL_PORT=1025
 EMAIL_USE_TLS=0
 EMAIL_FROM=haverhill@staging.test
-SMS_PROVIDER=none
+SMS_PROVIDER=android_gateway
+SMS_GATEWAY_URL=http://$doubles_ip:8030
+SMS_GATEWAY_TOKEN=$sms_token
 HAVERHILL_TEST_HOOKS=1
 ENV
 incus exec "$remote:$app" -- install -d -m 0755 /etc/haverhill

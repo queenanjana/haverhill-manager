@@ -34,3 +34,14 @@ describe("[REQ-010] datetime helpers", () => {
     expect(displayZone(null, null)).toBe("America/Edmonton");
   });
 });
+
+describe("[REQ-010] time zone picker", () => {
+  it("always offers the household and the user's zones, sorted", async () => {
+    const { timeZoneOptions } = await import("../../../frontend/src/utils/datetime");
+    const zones = timeZoneOptions("Asia/Kolkata", null);
+    expect(zones).toContain("America/Edmonton");
+    expect(zones).toContain("Asia/Kolkata");
+    expect(zones).toContain("UTC");
+    expect([...zones].sort()).toEqual(zones);
+  });
+});

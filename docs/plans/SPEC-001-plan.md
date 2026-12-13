@@ -859,15 +859,15 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-01 | UC-003 | T03 | #3 | Released |
 | PHASE-01 | UC-003 | T04 | #3 | Released |
 | PHASE-01 | UC-003 | T05 | #3 | Released |
-| PHASE-02 | UC-004 | T01 | | Not started |
-| PHASE-02 | UC-004 | T02 | | Not started |
-| PHASE-02 | UC-004 | T03 | | Not started |
-| PHASE-02 | UC-005 | T01 | | Not started |
-| PHASE-02 | UC-005 | T02 | | Not started |
-| PHASE-02 | UC-006 | T01 | | Not started |
-| PHASE-02 | UC-006 | T02 | | Not started |
-| PHASE-02 | UC-007 | T01 | | Not started |
-| PHASE-02 | UC-007 | T02 | | Not started |
+| PHASE-02 | UC-004 | T01 | #4 | Released |
+| PHASE-02 | UC-004 | T02 | #4 | Released |
+| PHASE-02 | UC-004 | T03 | #4 | Released |
+| PHASE-02 | UC-005 | T01 | #4 | Released |
+| PHASE-02 | UC-005 | T02 | #4 | Released |
+| PHASE-02 | UC-006 | T01 | #4 | Released |
+| PHASE-02 | UC-006 | T02 | #4 | Released |
+| PHASE-02 | UC-007 | T01 | #4 | Released |
+| PHASE-02 | UC-007 | T02 | #4 | Released |
 | PHASE-03 | UC-008 | T01 | | Not started |
 | PHASE-03 | UC-008 | T02 | | Not started |
 | PHASE-03 | UC-009 | T01 | | Not started |
@@ -949,3 +949,4 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T05:05:44.000Z | SPEC-001-UC-004 criteria 5 and 6 (REQ-007 c1, c2) are verified in SPEC-001-PHASE-03 instead of PHASE-02 | They need member profiles, items and occurrences, which PHASE-03 adds; their tests stay pending until then | #4 | Pending: Anjana | SPEC-001-UC-004 (changed) |
