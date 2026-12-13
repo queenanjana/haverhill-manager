@@ -79,6 +79,8 @@ class Occurrence(models.Model):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="occurrences")
     member = models.ForeignKey(Member, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     scheduled_at = models.DateTimeField()
+    # The series slot this occurrence fills, kept when it is moved, so regeneration never refills a moved slot.
+    slot_at = models.DateTimeField(null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=12, choices=OCCURRENCE_STATUSES)
     parent_occurrence = models.ForeignKey(
