@@ -1,13 +1,30 @@
 """Acceptance tests for REQ-041 (SPEC-001): one test per acceptance criterion."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
 
-from tests.acceptance.conftest import agenda, create_item, create_member, in_hours, of_item
-
-pending_reports = pytest.mark.skip(reason="SPEC-001 not implemented (reports are SPEC-001-PHASE-07)")
+from tests.acceptance.conftest import (
+    agenda,
+    complete,
+    create_item,
+    create_member,
+    in_hours,
+    local_day,
+    local_noon,
+    of_item,
+    stamp,
+)
+from tests.acceptance.rewards.conftest import (
+    at,
+    future_task,
+    ledger,
+    local_today,
+    move_clock_to,
+    one_more_cycle,
+    wait_for_entry,
+)
 
 
 @pytest.mark.req("REQ-041")
@@ -46,7 +63,23 @@ def test_req041_c2_event_occurrence_cancelled(admin_client: httpx.Client) -> Non
 
 
 @pytest.mark.req("REQ-041")
-@pending_reports
-def test_req041_c3_events_reported() -> None:
+@pytest.mark.spec("SPEC-001")
+def test_req041_c3_events_reported(base_url: str, admin_client: httpx.Client) -> None:
     """REQ-041 criterion 3: WHEN events are reported THE SYSTEM SHALL exclude them from completion reports and rewards."""
-    raise NotImplementedError
+    member = create_member(admin_client, "Maya")["id"]
+    create_item(admin_client, type="event", title="Piano lesson", start_at=local_noon(2), assignee_member_ids=[member])
+    query = {"from": local_day(3), "to": local_day(0), "interval": "day", "member_id": member}
+    report = admin_client.get("/v1/reports/completion", params=query)
+    assert report.status_code == 200, report.text
+    assert all(b["due"] == 0 for s in report.json()["series"] for b in s["buckets"])
+
+    control = create_member(admin_client, "Control")["id"]
+    day = local_today() + timedelta(days=1)
+    create_item(admin_client, type="event", title="Dentist", start_at=stamp(at(day, 10)), assignee_member_ids=[member])
+    task = future_task(admin_client, control, day)
+    move_clock_to(base_url, at(day, 12))
+    complete(admin_client, task)
+    move_clock_to(base_url, at(day + timedelta(days=1), 0, 30))
+    wait_for_entry(admin_client, control, "daily_reward", day)  # the day has been evaluated
+    one_more_cycle()
+    assert ledger(admin_client, member) == []
