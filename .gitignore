@@ -6,3 +6,11 @@ config.yml
 *.dump
 .venv/
 tests/test-runs/
+# Project build output, local data and caches (haverhill-manager).
+__pycache__/
+node_modules/
+frontend/dist/
+var/
+android/app/build/
+android/.gradle/
+*.apk
