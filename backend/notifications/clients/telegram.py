@@ -24,8 +24,9 @@ def _url(method: str) -> str:
 
 def _call(method: str, payload: dict[str, Any], attempts: int = 1, read_timeout: float = 10.0) -> Any:
     response = post(
-        _url(method), "Telegram", attempts=attempts, json=payload, timeout=httpx.Timeout(read_timeout, connect=5.0)
-    )
+        _url(method), "Telegram", attempts=attempts, answer_last=True, json=payload,
+        timeout=httpx.Timeout(read_timeout, connect=5.0),
+    )  # fmt: skip
     try:
         body = response.json()
     except ValueError as exc:
