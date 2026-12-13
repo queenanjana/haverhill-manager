@@ -1,4 +1,4 @@
-"""Accounts endpoints: sign-in with an enforced second factor, sessions, profile, and password-setup links."""
+"""Accounts endpoints: sign-in with an enforced second factor, sessions, and invitation and password-setup links."""
 
 from typing import Any
 
@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from accounts.authentication import CsrfOnly
 from accounts.models import MfaChallenge, User
 from accounts.serializers import AcceptanceSerializer, MfaVerificationSerializer, SignInSerializer
-from accounts.services import mfa
+from accounts.services import account, invitations, mfa
 from accounts.services.identifiers import mask
 from accounts.services.passwords import password_problems
 from accounts.services.profile import user_profile
@@ -90,9 +90,13 @@ class MfaVerificationView(PublicView):
                 remember_device(request._request, response, user)
             return response
         if challenge.purpose == "invite":
-            user = complete_setup(challenge)
+            invitation = challenge.invitation
+            is_setup = invitation is not None and invitation.kind == "setup"
+            user = complete_setup(challenge) if is_setup else invitations.accept_new_person(challenge)
             start_session(request._request, user, full_sign_in_at=now())
             return Response(signed_in_body(request, user), status=200)
+        if challenge.purpose == "contact_change":
+            account.apply_contact_change(challenge)
         return Response(status=204)
 
 
@@ -134,14 +138,6 @@ class CurrentSessionView(APIView):
         return Response(status=204)
 
 
-class MeView(APIView):
-    """GET /v1/me: the signed-in user's profile."""
-
-    def get(self, request: Request) -> Response:
-        assert isinstance(request.user, User)
-        return Response(user_profile(request.user))
-
-
 class InvitationTokenView(PublicView):
     """GET /v1/invitation-tokens/{token}: preview a link (404 unknown, 410 expired, revoked or used)."""
 
@@ -172,8 +168,10 @@ class InvitationAcceptanceView(PublicView):
                 "One or more fields are invalid.",
                 errors=[{"field": "password", "message": text} for text in problems],
             )
-        if invitation.user is None:
-            raise ProblemError(404, "Not found.")  # invitations for new people arrive in phase 02
+        if invitation.kind == "invitation" and invitations.destination_taken(
+            invitation.channel, invitation.destination
+        ):
+            raise ProblemError(409, "Someone already uses that email address or mobile number.")
         pending = {
             "password_hash": make_password(data.validated_data["password"]),
             "display_name": data.validated_data.get("display_name", ""),

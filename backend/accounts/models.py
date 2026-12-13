@@ -10,6 +10,7 @@ from core.ids import uuid7
 ROLES = [("admin", "Administrator"), ("guardian", "Guardian"), ("member", "Member")]
 USER_STATUSES = [("active", "Active"), ("pending", "Pending"), ("disabled", "Disabled")]
 CHANNELS = [("email", "Email"), ("sms", "SMS")]
+INVITATION_KINDS = [("invitation", "Invitation"), ("setup", "Password-setup link")]
 PURPOSES = [
     ("login", "Sign-in"),
     ("invite", "Invitation"),
@@ -60,6 +61,7 @@ class Invitation(models.Model):
     """A single-use link: an invitation (phase 02) or the first administrator's password-setup link (REQ-001)."""
 
     id = models.CharField(primary_key=True, max_length=36, default=uuid7, editable=False)
+    kind = models.CharField(max_length=10, choices=INVITATION_KINDS, default="invitation")
     channel = models.CharField(max_length=5, choices=CHANNELS)
     destination = models.CharField(max_length=254)
     role = models.CharField(max_length=10, choices=ROLES)
