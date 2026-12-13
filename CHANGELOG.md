@@ -3,6 +3,7 @@
 Newest first. ISO 8601 UTC. Each phase adds an entry naming its phase ID.
 
 ## Unreleased
+- 2026-12-13T05:53:59.267Z: SPEC-001-PHASE-07 (#9): completion, practice, streak and daily summary reports with CSV export; Dashboard and Reports screens.
 - 2026-12-13T05:47:00.098Z: SPEC-001-PHASE-06 (#8): music practice (minutes from practice tasks, a practice log with a timer) and the family calendar by week or month.
 - 2026-12-13T05:42:17.695Z: SPEC-001-PHASE-05 (#7): reminder notifications on ntfy, Telegram, email, SMS and browser push, with repeats, quiet hours, retries, watchers for members without accounts, the Notifications screen, a self-hosted ntfy server and a Telegram bot.
 - 2026-12-13T05:27:37.000Z: SPEC-001-PHASE-04 (#6): repeating tasks, events and reminders in household time, chore rotation and shared chores, quick add for kids, editing your own items, and a message to a kid when a parent changes their item.

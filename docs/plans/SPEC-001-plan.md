@@ -630,6 +630,7 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | Task | Summary | Depends on |
 |---|---|---|
 | SPEC-001-UC-029-T01 | CSV export endpoint and download buttons | none |
+| SPEC-001-UC-029-T02 | Acceptance tests for the phase's reports | T01 |
 
 ### SPEC-001-PHASE-08: System pages in the console
 - Branch: `spec-001/phase-08-system-pages`
@@ -913,13 +914,14 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-06 | UC-024 | T02 | #8 | Released |
 | PHASE-06 | UC-024 | T03 | #8 | Released |
 | PHASE-06 | UC-025 | T01 | #8 | Released |
-| PHASE-07 | UC-026 | T01 | | Not started |
-| PHASE-07 | UC-026 | T02 | | Not started |
-| PHASE-07 | UC-026 | T03 | | Not started |
-| PHASE-07 | UC-027 | T01 | | Not started |
-| PHASE-07 | UC-028 | T01 | | Not started |
-| PHASE-07 | UC-028 | T02 | | Not started |
-| PHASE-07 | UC-029 | T01 | | Not started |
+| PHASE-07 | UC-026 | T01 | #9 | Released |
+| PHASE-07 | UC-026 | T02 | #9 | Released |
+| PHASE-07 | UC-026 | T03 | #9 | Released |
+| PHASE-07 | UC-027 | T01 | #9 | Released |
+| PHASE-07 | UC-028 | T01 | #9 | Released |
+| PHASE-07 | UC-028 | T02 | #9 | Released |
+| PHASE-07 | UC-029 | T01 | #9 | Released |
+| PHASE-07 | UC-029 | T02 | #9 | Released |
 | PHASE-08 | UC-030 | T01 | | Not started |
 | PHASE-08 | UC-030 | T02 | | Not started |
 | PHASE-08 | UC-031 | T01 | | Not started |
@@ -953,6 +955,7 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T05:53:59.267Z | SPEC-001-UC-011 criterion 3 (REQ-041 c3) moves to SPEC-001-PHASE-10, where rewards arrive (its report half is in place in PHASE-07); task SPEC-001-UC-029-T02 added for the acceptance tests | REQ-041 c3 covers rewards too, which PHASE-10 adds | #9 | Pending: Anjana | SPEC-001-UC-011, SPEC-001-UC-029 (changed) |
 | 2026-12-13T05:47:00.098Z | The practice-report half of SPEC-001-UC-024 criterion 2 (REQ-017 c2) is verified by the REQ-022 report test in SPEC-001-PHASE-07; task SPEC-001-UC-024-T03 added for the acceptance tests | Practice reports arrive in PHASE-07 | #8 | Pending: Anjana | SPEC-001-UC-024, SPEC-001-UC-027 (changed) |
 | 2026-12-13T05:42:17.695Z | SPEC-001-UC-019 criterion for REQ-018 c3 (record the failure) and SPEC-001-UC-022 (REQ-035 c1, c2) are verified in SPEC-001-PHASE-08; ntfy is served on its own HTTPS port; kid change notices use the kid's chosen channels; task SPEC-001-UC-023-T03 added for the acceptance tests; the phase 05 branch is `spec-001/phase-05-reminders` | The failure record and the SMS provider setting are reached through the admin pages that PHASE-08 adds; ntfy cannot be served under a path; PHASE-05 brings real channels | #7 | Pending: Anjana | SPEC-001-UC-018, SPEC-001-UC-019, SPEC-001-UC-022, SPEC-001-UC-023 (changed) |
 | 2026-12-13T05:27:37.000Z | SPEC-001-UC-018-T03 sends the change notice on the kid's sign-in channel (email or SMS) instead of in-app; occurrences gain an internal `slot_at` column; a staging hook sets the household time zone for the daylight-saving test | The spec has no in-app notice surface; `slot_at` keeps moved occurrences from being refilled; America/Edmonton no longer observes daylight saving | #6 | Pending: Anjana | SPEC-001-UC-016, SPEC-001-UC-018 (changed) |

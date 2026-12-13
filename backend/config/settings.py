@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "members",
     "scheduling",
     "notifications",
+    "reports",
 ]
 
 MIDDLEWARE = [
@@ -175,6 +176,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "core.problems.exception_handler",
     "UNAUTHENTICATED_USER": None,
+    "URL_FORMAT_OVERRIDE": None,  # reports read ?format=csv themselves (REQ-024)
 }
 
 LOGGING = {
