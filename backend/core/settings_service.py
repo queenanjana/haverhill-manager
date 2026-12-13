@@ -10,6 +10,9 @@ DEFAULTS: dict[str, Any] = {
     "trusted_device_days": 30,
     "default_channels": ["email"],
     "backup_time": "03:00",
+    "daily_reward_points": 10,
+    "weekly_reward_points": 20,
+    "missed_penalty_points": 5,
 }
 MAX_TRUSTED_DEVICE_DAYS = 30
 

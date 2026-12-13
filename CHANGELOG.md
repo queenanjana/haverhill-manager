@@ -4,6 +4,11 @@ Newest first. ISO 8601 UTC. Each phase adds an entry naming its phase ID.
 
 ## Unreleased
 
+### SPEC-001-PHASE-10: rewards and points
+- Kids earn points for days (+10) and weeks (+20) with every task done, and lose 5 for each task still missed when the week ends; a parent's skip is excused, a kid's is not.
+- A Points screen shows balances and history; the console's Rewards page adds bonuses, penalties and redemptions, and sets the point values.
+- Members are told (on their task channels, after quiet hours) whenever their points change, and why.
+
 ### SPEC-001-PHASE-09: installable app and Android APK
 - The web app installs as a PWA and keeps the last screens readable offline (changes need a connection).
 - A sideloaded Android app (`scripts/android/build-apk.sh`) shows reminders as phone notifications through UnifiedPush with the ntfy app, with no Google services, and shows a "Not connected" screen away from home.

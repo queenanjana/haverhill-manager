@@ -187,7 +187,9 @@ class SkipsView(APIView):
         occurrence = find_occurrence(_user(request), occurrence_id)
         data = ReasonSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        return _occurrence_response(occurrences.skip(occurrence, data.validated_data.get("reason", "")), 201)
+        return _occurrence_response(
+            occurrences.skip(occurrence, data.validated_data.get("reason", ""), _user(request)), 201
+        )
 
 
 class CancellationsView(APIView):

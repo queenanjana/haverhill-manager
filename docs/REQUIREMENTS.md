@@ -384,7 +384,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a period has been evaluated THE SYSTEM SHALL not evaluate it again, so later completions do not change its points.
 - Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
 - Tests: `tests/acceptance/rewards/test_reward_points.py` (acceptance, pending)
-- Interfaces: `field:items.counts_for_rewards` · `table:points_ledger` · `GET /v1/reward-settings` · `PATCH /v1/reward-settings`
+- Interfaces: `field:items.counts_for_rewards` · `field:occurrences.skipped_by` · `table:points_ledger` · `table:reward_evaluations` · `GET /v1/reward-settings` · `PATCH /v1/reward-settings` · `screen:ConsoleRewards`
 
 ### REQ-039: Points balance, history and adjustments
 - Status: Proposed
@@ -396,7 +396,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a member earns or loses points THE SYSTEM SHALL notify them with the reason.
 - Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
 - Tests: `tests/acceptance/rewards/test_points_ledger.py` (acceptance, pending)
-- Interfaces: `GET /v1/points/balances` · `GET /v1/points/ledger-entries` · `POST /v1/points/ledger-entries` · `screen:Points` · `screen:ConsoleRewards`
+- Interfaces: `GET /v1/points/balances` · `GET /v1/points/ledger-entries` · `POST /v1/points/ledger-entries` · `field:points_ledger.notified_at` · `screen:Points` · `screen:ConsoleRewards`
 
 ## Administration
 
@@ -484,4 +484,5 @@ See the dev-standards rule `requirements-specs` for the workflow.
 
 ## Changelog
 <!-- Newest first. ISO 8601 UTC. One line per change: what changed and why. -->
+- 2026-12-13T07:50:00.000Z: REQ-038 and REQ-039 interfaces list what SPEC-001-PHASE-10 needed beyond the spec's table list: `occurrences.skipped_by` (a parent's skip is excused, a member's is not), `reward_evaluations` (each member's day and week is evaluated once, even when it earns nothing) and `points_ledger.notified_at` (points notices wait for quiet hours to end).
 - 2026-12-12T19:10:00.000Z: REQ-001 to REQ-042 proposed (SPEC-001), revised with Anjana's answers to the open questions (network, notification channels, time zones, SMS, trusted devices, kids' own tasks and reminders, parent console, rewards, and the task / calendar event / reminder model).

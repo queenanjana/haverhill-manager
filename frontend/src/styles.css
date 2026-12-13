@@ -293,3 +293,9 @@ label.inline {
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
 }
+
+/* REQ-039: a balance stands out in its row. */
+.points {
+  font-weight: 600;
+  white-space: nowrap;
+}
