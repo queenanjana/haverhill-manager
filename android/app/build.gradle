@@ -4,8 +4,6 @@ def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def junitVersion = rootProject.ext.junitVersion
-def androidxJunitVersion = rootProject.ext.androidxJunitVersion
-def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
     namespace = "local.haverhill.app"
@@ -24,6 +22,8 @@ android {
     }
     // scripts/android/build-apk.sh writes an extra trusted CA here for staging debug builds.
     sourceSets.debug.res.srcDirs += 'build/generated/haverhill-debug-res'
+    // Unit tests live with the rest of the project's unit tests (dev-standards layout).
+    sourceSets.test.java.srcDirs = ['../../tests/unit/android']
     buildTypes {
         release {
             minifyEnabled true
@@ -41,8 +41,7 @@ dependencies {
     // REQ-031: reminders through UnifiedPush (the ntfy app as distributor); no Google services.
     implementation "org.unifiedpush.android:connector:3.3.6"
     testImplementation "junit:junit:$junitVersion"
-    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
-    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    testImplementation "org.json:json:20260814" // the real org.json; Android's is a stub in local tests
 }
 
 apply from: 'capacitor.build.gradle'
