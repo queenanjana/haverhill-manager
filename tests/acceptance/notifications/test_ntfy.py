@@ -1,5 +1,9 @@
 """Acceptance tests for REQ-033 (SPEC-001): one test per acceptance criterion."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-033): test bug, the app behaves as documented: c2 read the occurrence title at the top level; it is item.title.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 import httpx
 import pytest
 
@@ -55,4 +59,4 @@ def test_req033_c2_reminder_due_user_ntfy_enabled(
     assert message["click"].startswith(base_url + "/occurrences/")
     assert any(ch.isdigit() for ch in message["message"])  # the time, in the user's zone
     page = admin_client.get("/v1/occurrences/" + message["click"].rsplit("/", 1)[1])
-    assert page.status_code == 200 and page.json()["title"] == title
+    assert page.status_code == 200 and page.json()["item"]["title"] == title

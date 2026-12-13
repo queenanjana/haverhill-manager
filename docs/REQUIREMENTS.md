@@ -134,7 +134,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a guardian creates a member with a display name and colour THE SYSTEM SHALL return it with a UUID.
   - WHEN a member with history is deleted THE SYSTEM SHALL archive it instead, keeping its history in reports.
   - WHEN a member has no linked account THE SYSTEM SHALL send that member's reminders to its watchers.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/members/test_members.py` (acceptance, pending)
 - Interfaces: `GET /v1/members` · `POST /v1/members` · `GET /v1/members/{member_id}` · `PATCH /v1/members/{member_id}` · `DELETE /v1/members/{member_id}` · `table:members` · `table:member_watchers` · `screen:Members`
 
@@ -197,7 +197,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a minutely recurrence has an interval under 5 minutes THE SYSTEM SHALL respond 422.
   - WHEN a recurring item's rule or start changes THE SYSTEM SHALL regenerate future pending occurrences and leave completed, skipped, acknowledged and past ones unchanged.
   - WHEN the household time zone observes daylight saving THE SYSTEM SHALL keep occurrences at the same local time.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/scheduling/test_recurrence.py` (acceptance, pending)
 - Interfaces: `field:items.rrule` · `field:settings.household_timezone` · `table:occurrences`
 
@@ -230,7 +230,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a completion is undone within 24 hours THE SYSTEM SHALL return the occurrence to `pending` or `missed`.
   - WHEN a single occurrence is rescheduled THE SYSTEM SHALL move it, and for a task its linked event and reminders, without changing the series.
   - WHEN someone tries to complete an event or reminder occurrence THE SYSTEM SHALL respond 422.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/scheduling/test_complete_occurrence.py` (acceptance, pending)
 - Interfaces: `POST /v1/occurrences/{occurrence_id}/completions` · `DELETE /v1/occurrences/{occurrence_id}/completions/current` · `POST /v1/occurrences/{occurrence_id}/skips` · `PATCH /v1/occurrences/{occurrence_id}` · `table:occurrences`
 
@@ -306,7 +306,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 - Acceptance criteria:
   - WHEN a user enables ntfy THE SYSTEM SHALL give them a private topic and a subscribe link or QR code.
   - WHEN a reminder is due for a user with ntfy enabled THE SYSTEM SHALL publish it to their topic with the title, time and a link that opens the occurrence.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/notifications/test_ntfy.py` (acceptance, pending)
 - Interfaces: `POST /v1/me/ntfy-subscriptions` · `GET /v1/me/ntfy-subscriptions` · `DELETE /v1/me/ntfy-subscriptions/{subscription_id}` · `table:ntfy_subscriptions` · `screen:NotificationSettings`
 
@@ -317,7 +317,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
   - WHEN a user starts linking THE SYSTEM SHALL give a one-time link to the bot that expires after 15 minutes, and SHALL link the chat when the user presses Start.
   - WHEN a reminder is due for a linked user with Telegram enabled THE SYSTEM SHALL send it to their chat with Done and Snooze 10 min buttons.
   - WHEN the user presses Done THE SYSTEM SHALL complete the occurrence as that user, applying the same permission checks as the app.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/notifications/test_telegram.py` (acceptance, pending)
 - Interfaces: `POST /v1/me/telegram-links` · `DELETE /v1/me/telegram-links/current` · `table:telegram_links` · `event:telegram.callback`
 
@@ -357,7 +357,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 - Description: A dashboard summary shows today's progress and current and best streaks per member and item.
 - Acceptance criteria:
   - WHEN a summary is requested THE SYSTEM SHALL return per member: due today, done today, current streak and best streak.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/reports/test_summary.py` (acceptance, pending)
 - Interfaces: `GET /v1/reports/summary` · `GET /v1/reports/streaks` · `screen:Dashboard`
 
@@ -426,7 +426,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 - Acceptance criteria:
   - WHEN a sign-in, failed sign-in, invitation, role change, password change or settings change happens THE SYSTEM SHALL record actor, action, target, address and time.
   - WHEN an administrator lists audit events THE SYSTEM SHALL return them newest first, filterable by action and actor.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/admin/test_audit_log.py` (acceptance, pending)
 - Interfaces: `GET /v1/admin/audit-events` · `table:audit_events` · `screen:AdminAudit`
 
@@ -436,7 +436,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 - Acceptance criteria:
   - WHEN the nightly backup time arrives THE SYSTEM SHALL write `backup_<compact UTC>.db` and delete backups older than 30 days.
   - WHEN an administrator requests a backup THE SYSTEM SHALL respond 202 and list it once written.
-- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md)
+- Specs: [SPEC-001](specs/SPEC-001-family-task-scheduler.md) · [SPEC-002](specs/SPEC-002-correct-spec-001-acceptance-tests.md) (test corrections)
 - Tests: `tests/acceptance/admin/test_backups.py` (acceptance, pending)
 - Interfaces: `GET /v1/admin/backups` · `POST /v1/admin/backups` · `GET /v1/admin/backups/{backup_id}/file` · `file:backups/*.db`
 
@@ -484,6 +484,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 
 ## Changelog
 <!-- Newest first. ISO 8601 UTC. One line per change: what changed and why. -->
+- 2026-12-13T12:15:00.000Z: SPEC-002 (Approved) corrects nine SPEC-001 acceptance tests for REQ-011, REQ-013, REQ-016, REQ-023, REQ-027, REQ-028, REQ-033 and REQ-034 that failed on staging because of mistakes in the tests; no criterion changes.
 - 2026-12-13T12:05:00.000Z: The service worker now starts in browsers, restoring documented behaviour (REQ-030): its build left Node's `process.env.NODE_ENV` in Workbox's code, so the worker failed on load and the app could not be installed or used offline.
 - 2026-12-13T08:30:00.000Z: Fixes found by the first full staging run, restoring documented behaviour: the web app manifest is served as `application/manifest+json` (REQ-030), audit events list newest first by their recorded time even when staging moves the clock (REQ-027), and a failed Telegram delivery records Telegram's own reason (REQ-018, REQ-029).
 - 2026-12-13T07:50:00.000Z: REQ-038 and REQ-039 interfaces list what SPEC-001-PHASE-10 needed beyond the spec's table list: `occurrences.skipped_by` (a parent's skip is excused, a member's is not), `reward_evaluations` (each member's day and week is evaluated once, even when it earns nothing) and `points_ledger.notified_at` (points notices wait for quiet hours to end).

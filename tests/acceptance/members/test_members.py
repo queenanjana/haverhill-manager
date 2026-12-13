@@ -1,5 +1,9 @@
 """Acceptance tests for REQ-011 (SPEC-001): one test per acceptance criterion."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-011): test bug, the app behaves as documented: created the member with no colour, which REQ-011 c1 requires (422); now sends one.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 import uuid
 from datetime import UTC, datetime
 
@@ -59,7 +63,7 @@ def test_req011_c3_member_no_linked_account(admin_client: httpx.Client, admin_ac
     """REQ-011 criterion 3: WHEN a member has no linked account THE SYSTEM SHALL send that member's reminders to its watchers."""
     since = datetime.now(UTC)
     member = admin_client.post(
-        "/v1/members", json={"display_name": "Baby Sam", "watcher_user_ids": [admin_account.user_id]}
+        "/v1/members", json={"display_name": "Baby Sam", "colour": "#7C3AED", "watcher_user_ids": [admin_account.user_id]}
     ).json()  # fmt: skip
     title = f"Bottle {member['id'][-6:]}"
     create_item(

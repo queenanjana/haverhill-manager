@@ -484,7 +484,7 @@ def past_task(c: httpx.Client, member_id: str, days_ago: int, title: str = "Dish
     item = create_item(
         c, type="task", title=title, start_at=local_noon(days_ago), assignee_member_ids=[member_id], **fields
     )
-    rows = agenda(c, hours_back=24 * (days_ago + 2), hours_ahead=1, item_id=item["id"])
+    rows = agenda(c, hours_back=24 * (days_ago + 2), hours_ahead=24, item_id=item["id"])  # noon today may be ahead
     return of_item(rows, item["id"])[0]
 
 
