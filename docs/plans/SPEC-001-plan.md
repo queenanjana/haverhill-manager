@@ -1,12 +1,12 @@
 # SPEC-001 Implementation Plan: Family task scheduler and reminders
 
 - Spec: [SPEC-001](../specs/SPEC-001-family-task-scheduler.md)
-- Status: In Review
+- Status: Approved
 - Author: Anjana (drafted with Claude)
 - Created: 2026-12-12T19:10:00.000Z
 - PR: #2
-- Approved by: <!-- <email> (chat) | <github-login> (GitHub PR #N) -->
-- Approved at:
+- Approved by: 223433117+queenanjana@users.noreply.github.com (chat)
+- Approved at: 2026-12-13T04:26:47.000Z
 
 <!-- Status: Draft → In Review → Approved → Implemented (or Superseded).
      Same approval as a spec. See the dev-standards rule implementation-plans. -->
