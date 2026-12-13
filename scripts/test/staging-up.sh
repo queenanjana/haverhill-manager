@@ -109,6 +109,7 @@ VAPID_PUBLIC_KEY=${vapid% *}
 VAPID_PRIVATE_KEY=${vapid#* }
 VAPID_SUBJECT=mailto:haverhill@staging.test
 HAVERHILL_TEST_HOOKS=1
+NOTIFICATION_BACKOFF_SECONDS=2,4,8
 ENV
 incus exec "$remote:$app" -- install -d -m 0755 /etc/haverhill
 incus file push -q --mode 0640 "$envfile" "$remote:$app/etc/haverhill/haverhill.env"

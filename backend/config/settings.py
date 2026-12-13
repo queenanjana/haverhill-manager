@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "scheduling",
     "notifications",
     "reports",
+    "admin_console",
 ]
 
 MIDDLEWARE = [
@@ -151,6 +152,7 @@ MAILERS = {
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", "haverhill@localhost")
 
 SMS_PROVIDER = env("SMS_PROVIDER", "none")
+NOTIFICATION_BACKOFF_SECONDS = env("NOTIFICATION_BACKOFF_SECONDS")  # e.g. "2,4,8" on staging; empty: 30 s, 2 min, 8 min
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID")
 TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER")

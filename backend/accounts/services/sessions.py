@@ -8,6 +8,7 @@ from django.http import HttpRequest, HttpResponse
 
 from accounts.models import TrustedDevice, User
 from accounts.services.secrets_util import hash_token, new_token
+from core import audit
 from core.clock import now
 from core.settings_service import trusted_device_days
 from core.timefmt import parse_utc, utc_stamp
@@ -26,6 +27,7 @@ def start_session(request: HttpRequest, user: User, full_sign_in_at: datetime) -
     request.session["seen_at"] = utc_stamp(current)
     user.last_login_at = current
     user.save(update_fields=["last_login_at", "updated_at"])
+    audit.record("auth.sign_in", actor_id=user.pk, target_type="user", target_id=user.pk, ip=audit.address(request))
 
 
 def session_expires_at(request: HttpRequest) -> datetime | None:
@@ -81,3 +83,16 @@ def remember_device(request: HttpRequest, response: HttpResponse, user: User) ->
         samesite="Lax",
         path="/v1/auth/",
     )
+
+
+def end_all_sessions(user: User) -> int:
+    """REQ-025: sign the user out everywhere (database sessions) and forget their trusted devices."""
+    from django.contrib.sessions.models import Session
+
+    ended = 0
+    for session in Session.objects.filter(expire_date__gt=now()):
+        if str(session.get_decoded().get("_auth_user_id", "")) == str(user.pk):
+            session.delete()
+            ended += 1
+    TrustedDevice.objects.filter(user=user).delete()
+    return ended

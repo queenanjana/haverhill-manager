@@ -20,6 +20,7 @@ from accounts.services.profile import user_profile
 from accounts.services.sessions import remember_device, session_expires_at, start_session, trusted_device
 from accounts.services.setup_links import open_link
 from accounts.services.signin import check_credentials
+from core import audit
 from core.clock import now
 from core.problems import ProblemError
 from core.settings_service import get_setting
@@ -93,6 +94,10 @@ class MfaVerificationView(PublicView):
             invitation = challenge.invitation
             is_setup = invitation is not None and invitation.kind == "setup"
             user = complete_setup(challenge) if is_setup else invitations.accept_new_person(challenge)
+            audit.record(
+                "invitation.accepted", actor_id=user.pk, target_type="invitation",
+                target_id=invitation.pk if invitation else None, ip=audit.address(request._request),
+            )  # fmt: skip
             start_session(request._request, user, full_sign_in_at=now())
             return Response(signed_in_body(request, user), status=200)
         if challenge.purpose == "contact_change":

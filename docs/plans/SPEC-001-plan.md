@@ -922,15 +922,15 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-07 | UC-028 | T02 | #9 | Released |
 | PHASE-07 | UC-029 | T01 | #9 | Released |
 | PHASE-07 | UC-029 | T02 | #9 | Released |
-| PHASE-08 | UC-030 | T01 | | Not started |
-| PHASE-08 | UC-030 | T02 | | Not started |
-| PHASE-08 | UC-031 | T01 | | Not started |
-| PHASE-08 | UC-031 | T02 | | Not started |
-| PHASE-08 | UC-032 | T01 | | Not started |
-| PHASE-08 | UC-032 | T02 | | Not started |
-| PHASE-08 | UC-033 | T01 | | Not started |
-| PHASE-08 | UC-033 | T02 | | Not started |
-| PHASE-08 | UC-033 | T03 | | Not started |
+| PHASE-08 | UC-030 | T01 | #10 | Released |
+| PHASE-08 | UC-030 | T02 | #10 | Released |
+| PHASE-08 | UC-031 | T01 | #10 | Released |
+| PHASE-08 | UC-031 | T02 | #10 | Released |
+| PHASE-08 | UC-032 | T01 | #10 | Released |
+| PHASE-08 | UC-032 | T02 | #10 | Released |
+| PHASE-08 | UC-033 | T01 | #10 | Released |
+| PHASE-08 | UC-033 | T02 | #10 | Released |
+| PHASE-08 | UC-033 | T03 | #10 | Released |
 | PHASE-09 | UC-034 | T01 | | Not started |
 | PHASE-09 | UC-035 | T01 | | Not started |
 | PHASE-09 | UC-035 | T02 | | Not started |
@@ -955,6 +955,7 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T06:40:00.000Z | SPEC-001-UC-033-T02 also enables the deferred REQ-018 c3 and REQ-035 tests; the delivery log endpoint landed with UC-033-T01; staging shortens retry backoff (`NOTIFICATION_BACKOFF_SECONDS`) and its Telegram double fails chats below 0 so a failed delivery can be observed | Needed to verify the failure record and provider switch through the new admin pages | #10 | Pending: Anjana | SPEC-001-UC-019, SPEC-001-UC-022, SPEC-001-UC-033 (changed) |
 | 2026-12-13T05:53:59.267Z | SPEC-001-UC-011 criterion 3 (REQ-041 c3) moves to SPEC-001-PHASE-10, where rewards arrive (its report half is in place in PHASE-07); task SPEC-001-UC-029-T02 added for the acceptance tests | REQ-041 c3 covers rewards too, which PHASE-10 adds | #9 | Pending: Anjana | SPEC-001-UC-011, SPEC-001-UC-029 (changed) |
 | 2026-12-13T05:47:00.098Z | The practice-report half of SPEC-001-UC-024 criterion 2 (REQ-017 c2) is verified by the REQ-022 report test in SPEC-001-PHASE-07; task SPEC-001-UC-024-T03 added for the acceptance tests | Practice reports arrive in PHASE-07 | #8 | Pending: Anjana | SPEC-001-UC-024, SPEC-001-UC-027 (changed) |
 | 2026-12-13T05:42:17.695Z | SPEC-001-UC-019 criterion for REQ-018 c3 (record the failure) and SPEC-001-UC-022 (REQ-035 c1, c2) are verified in SPEC-001-PHASE-08; ntfy is served on its own HTTPS port; kid change notices use the kid's chosen channels; task SPEC-001-UC-023-T03 added for the acceptance tests; the phase 05 branch is `spec-001/phase-05-reminders` | The failure record and the SMS provider setting are reached through the admin pages that PHASE-08 adds; ntfy cannot be served under a path; PHASE-05 brings real channels | #7 | Pending: Anjana | SPEC-001-UC-018, SPEC-001-UC-019, SPEC-001-UC-022, SPEC-001-UC-023 (changed) |

@@ -4,6 +4,8 @@ backoff and recording the provider's error when it finally fails."""
 import logging
 from datetime import timedelta
 
+from django.conf import settings
+
 from accounts.models import User
 from core.clock import now
 from notifications.clients import ntfy, telegram, webpush
@@ -16,7 +18,15 @@ from notifications.services.reminders import is_relevant
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 4  # the first try and 3 retries
-BACKOFF = (timedelta(seconds=30), timedelta(minutes=2), timedelta(minutes=8))
+DEFAULT_BACKOFF = (timedelta(seconds=30), timedelta(minutes=2), timedelta(minutes=8))
+
+
+def backoff() -> tuple[timedelta, ...]:
+    """Retry delays; staging shortens them (NOTIFICATION_BACKOFF_SECONDS) so the failure test runs in seconds."""
+    raw = settings.NOTIFICATION_BACKOFF_SECONDS
+    if not raw:
+        return DEFAULT_BACKOFF
+    return tuple(timedelta(seconds=float(part)) for part in raw.split(","))
 
 
 def send_on(channel: str, user: User, message: Message, occurrence_id: str) -> str:
@@ -78,7 +88,8 @@ def send(notification_id: str) -> float | None:
     except DeliveryError as exc:
         row.error = str(exc)[:500]
         if exc.retryable and row.attempt < MAX_ATTEMPTS:
-            delay = BACKOFF[row.attempt - 1]
+            delays = backoff()
+            delay = delays[min(row.attempt - 1, len(delays) - 1)]
             row.status = "sending"
             row.send_at = now() + delay
             row.save(update_fields=["attempt", "error", "status", "send_at"])

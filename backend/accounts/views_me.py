@@ -10,6 +10,7 @@ from accounts.services import account, mfa
 from accounts.services.profile import user_profile
 from accounts.services.secrets_util import hash_token
 from accounts.services.sessions import TRUSTED_COOKIE
+from core import audit
 from core.pagination import paginate
 from core.problems import ProblemError
 from core.timefmt import utc_stamp
@@ -48,6 +49,9 @@ class MyPasswordView(APIView):
             data.validated_data["current_password"],
             data.validated_data["new_password"],
         )
+        user = _user(request)
+        audit.record("user.password_changed", actor_id=user.pk, target_type="user", target_id=user.pk,
+                     ip=audit.address(request._request))  # fmt: skip
         return Response(status=204)
 
 

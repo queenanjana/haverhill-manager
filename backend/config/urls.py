@@ -11,6 +11,7 @@ urlpatterns = [
     path("v1/", include("scheduling.urls")),
     path("v1/", include("notifications.urls")),
     path("v1/", include("reports.urls")),
+    path("v1/", include("admin_console.urls")),
     path("v1/health", core_views.health, name="health"),
 ]
 if settings.TEST_HOOKS_ENABLED:

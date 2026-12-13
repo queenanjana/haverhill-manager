@@ -17,6 +17,11 @@ import { PasswordReset } from "./pages/PasswordReset";
 import { QuickAdd } from "./pages/QuickAdd";
 import { ConsoleReports, Reports } from "./pages/Reports";
 import { SignIn } from "./pages/SignIn";
+import { AdminAudit } from "./pages/system/AdminAudit";
+import { AdminBackups } from "./pages/system/AdminBackups";
+import { AdminDeliveries } from "./pages/system/AdminDeliveries";
+import { AdminSettings } from "./pages/system/AdminSettings";
+import { AdminUsers } from "./pages/system/AdminUsers";
 import { Today } from "./pages/Today";
 
 const queryClient = new QueryClient();
@@ -49,6 +54,11 @@ export function App() {
           />
           <Route path="/console/reports" element={<ConsoleReports />} />
           <Route path="/console/system" element={<AdminInvitations />} />
+          <Route path="/console/system/users" element={<AdminUsers />} />
+          <Route path="/console/system/settings" element={<AdminSettings />} />
+          <Route path="/console/system/audit" element={<AdminAudit />} />
+          <Route path="/console/system/deliveries" element={<AdminDeliveries />} />
+          <Route path="/console/system/backups" element={<AdminBackups />} />
           <Route path="/admin/invitations" element={<Navigate to="/console/system" replace />} />
           <Route path="*" element={<Today />} />
         </Routes>

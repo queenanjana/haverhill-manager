@@ -397,6 +397,22 @@ def telegram_messages(chat_id: int) -> list[dict[str, Any]]:
     return messages
 
 
+def telegram_failed(chat_id: int) -> list[dict[str, Any]]:
+    """Messages the double refused (it always fails chats below 0)."""
+    messages: list[dict[str, Any]] = _doubles_json("/test/telegram/failed", chat_id=str(chat_id))["messages"]
+    return messages
+
+
+def link_telegram(c: httpx.Client, chat_id: int) -> None:
+    """As the signed-in user `c`, link Telegram to `chat_id` by pressing Start in the double."""
+    link = c.post("/v1/me/telegram-links", json={})
+    assert link.status_code == 201, link.text
+    code = link.json()["link_url"].split("start=", 1)[1]
+    telegram_update({"message": {"message_id": 1, "text": f"/start {code}", "chat": {"id": chat_id, "type": "private"},
+                                 "from": {"id": chat_id, "is_bot": False, "first_name": "Maya"}}})  # fmt: skip
+    wait_for(lambda: c.get("/v1/me").json()["telegram_linked"], timeout=60)
+
+
 def telegram_answers() -> list[dict[str, Any]]:
     answers: list[dict[str, Any]] = _doubles_json("/test/telegram/answers")["answers"]
     return answers
@@ -468,3 +484,23 @@ def complete(c: httpx.Client, occurrence: dict[str, Any], **body: Any) -> None:
         f"/v1/occurrences/{occurrence['id']}/completions", json={"completed_at": occurrence["scheduled_at"]} | body
     )
     assert response.status_code == 201, response.text
+
+
+# --- administrator pages (REQ-025 onward) ------------------------------------------------------------------------
+RESTORED_SETTINGS = ("household_timezone", "sms_provider", "backup_time")
+
+
+@pytest.fixture
+def restore_settings(admin_client: httpx.Client) -> Iterator[dict[str, Any]]:
+    """Put the household settings a test changes back the way they were."""
+    before: dict[str, Any] = admin_client.get("/v1/admin/settings").json()
+    yield before
+    response = admin_client.patch("/v1/admin/settings", json={key: before[key] for key in RESTORED_SETTINGS})
+    assert response.status_code == 200, response.text
+
+
+def audit(c: httpx.Client, **filters: str) -> list[dict[str, Any]]:
+    response = c.get("/v1/admin/audit-events", params={"page_size": "200"} | filters)
+    assert response.status_code == 200, response.text
+    rows: list[dict[str, Any]] = response.json()["data"]
+    return rows
