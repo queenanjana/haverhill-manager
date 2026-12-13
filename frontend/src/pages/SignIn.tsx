@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 
 import { startSignIn, type User } from "../api/auth";
 import { ApiError } from "../api/client";
@@ -81,6 +81,7 @@ export function SignIn() {
           <button type="submit" disabled={step.busy}>
             {step.busy ? "Signing in…" : "Sign in"}
           </button>
+          <Link to="/password-reset">Forgot your password?</Link>
         </form>
       )}
     </Layout>

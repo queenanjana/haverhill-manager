@@ -69,3 +69,11 @@ export const formatDate = (value: string | Date, timeZone: string): string => {
   const p = parts(typeof value === "string" ? parseUtc(value) : value, timeZone);
   return `${p.year}-${p.month}-${p.day}`;
 };
+
+/** IANA zones to offer in a picker: the runtime's list, always including the current and household zones. */
+export const timeZoneOptions = (...always: (string | null | undefined)[]): string[] => {
+  const supported = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  const zones = new Set<string>([...supported, DEFAULT_TIMEZONE, "UTC"]);
+  for (const zone of always) if (zone) zones.add(zone);
+  return [...zones].sort();
+};
