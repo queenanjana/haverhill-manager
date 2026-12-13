@@ -432,3 +432,39 @@ def save_channels(c: httpx.Client, reminder: list[str], **quiet: str | None) -> 
 
 def emails_after(address: str, since: datetime) -> list[dict[str, Any]]:
     return [m for m in emails_to(address) if datetime.fromisoformat(m["Created"].replace("Z", "+00:00")) >= since]
+
+
+# --- reports (REQ-021 onward): household-local days ---------------------------------------------------------------
+HOUSEHOLD_ZONE = "America/Edmonton"  # the staging default; tests that change it restore it
+
+
+def local_day(days_ago: int) -> str:
+    """The household-local calendar date `days_ago` days back, as YYYY-MM-DD."""
+    from zoneinfo import ZoneInfo
+
+    return (datetime.now(ZoneInfo(HOUSEHOLD_ZONE)) - timedelta(days=days_ago)).date().isoformat()
+
+
+def local_noon(days_ago: int) -> str:
+    """12:00 household time `days_ago` days back, as a UTC stamp."""
+    from zoneinfo import ZoneInfo
+
+    day = datetime.fromisoformat(local_day(days_ago)).replace(hour=12, tzinfo=ZoneInfo(HOUSEHOLD_ZONE))
+    return stamp(day)
+
+
+def past_task(c: httpx.Client, member_id: str, days_ago: int, title: str = "Dishes", **fields: Any) -> dict[str, Any]:
+    """A one-off task at noon `days_ago` days back, and its occurrence."""
+    item = create_item(
+        c, type="task", title=title, start_at=local_noon(days_ago), assignee_member_ids=[member_id], **fields
+    )
+    rows = agenda(c, hours_back=24 * (days_ago + 2), hours_ahead=1, item_id=item["id"])
+    return of_item(rows, item["id"])[0]
+
+
+def complete(c: httpx.Client, occurrence: dict[str, Any], **body: Any) -> None:
+    """Done at the occurrence's own time (back-dated), so it counts as on time."""
+    response = c.post(
+        f"/v1/occurrences/{occurrence['id']}/completions", json={"completed_at": occurrence["scheduled_at"]} | body
+    )
+    assert response.status_code == 201, response.text
