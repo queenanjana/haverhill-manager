@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Staging test doubles container (run as root inside Debian 12): Mailpit captures all email (SMTP on 1025,
-# API on 8025). Later phases add fake SMS, Telegram and push endpoints here. Never used in production.
+# API on 8025) and sms-capture.py fakes the Android SMS gateway (port 8030). Never used in production.
+# Usage: doubles-setup.sh <sms-capture-token>
 set -euo pipefail
+sms_token="${1:?usage: doubles-setup.sh <sms-capture-token>}"
 mailpit_version=v1.35.0
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -34,3 +36,20 @@ UNIT
 systemctl daemon-reload
 systemctl enable -q --now mailpit
 systemctl restart mailpit
+install -m 0755 /root/sms-capture.py /usr/local/bin/sms-capture
+cat >/etc/systemd/system/sms-capture.service <<UNIT
+[Unit]
+Description=Staging SMS gateway double
+After=network-online.target
+
+[Service]
+Environment=SMS_CAPTURE_TOKEN=$sms_token
+ExecStart=/usr/bin/python3 /usr/local/bin/sms-capture
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable -q --now sms-capture
+systemctl restart sms-capture

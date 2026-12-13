@@ -3,10 +3,13 @@
 REQ-001 to REQ-042 (SPEC-001): the base URL and test accounts come from the environment, never hardcoded.
 `scripts/test/staging-up.sh` writes tests/test-runs/staging.env; values already in the environment win.
 Interfaces used: the HTTP API, the `haverhill-manage` CLI in the app container (STAGING_APP_EXEC), Mailpit's API
-for captured email (MAILPIT_URL), and the staging-only test hooks (clock, throttles).
+for captured email (MAILPIT_URL), the SMS gateway double in the doubles container (STAGING_DOUBLES_EXEC) and
+the staging-only test hooks (clock, throttles).
 """
 
+import json
 import os
+import random
 import re
 import shlex
 import subprocess
@@ -159,6 +162,31 @@ def unique_email(label: str) -> str:
     return f"{label}-{uuid.uuid4().hex[:10]}@acceptance.test"
 
 
+# --- text messages captured by the SMS gateway double ------------------------------------------------------------
+def sms_to(number: str) -> list[dict[str, str]]:
+    result = run_in_doubles(
+        "curl", "-fsS", "--get", "--data-urlencode", f"to={number}", "http://127.0.0.1:8030/messages"
+    )
+    assert result.returncode == 0, result.stderr
+    messages: list[dict[str, str]] = json.loads(result.stdout)["messages"]
+    return messages
+
+
+def latest_sms_text(number: str, after: int = 0, wait: float = 20.0) -> str:
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        messages = sms_to(number)
+        if len(messages) > after:
+            return messages[0]["message"]
+        time.sleep(0.5)
+    raise AssertionError(f"no text message to {number} within {wait} s")
+
+
+def unique_phone() -> str:
+    """A random Alberta-style mobile number in E.164 form; it only ever reaches the SMS double."""
+    return f"+1780{random.randint(2_000_000, 9_999_999)}"  # noqa: S311  # not security sensitive
+
+
 # --- accounts ------------------------------------------------------------------------------------------------------
 @dataclass
 class Account:
@@ -171,6 +199,39 @@ def setup_link_token(output: str) -> str:
     match = re.search(r"/invite/([A-Za-z0-9_-]+)", output)
     assert match, f"no setup link in: {output}"
     return match.group(1)
+
+
+def invite(c: httpx.Client, role: str, label: str, display_name: str = "") -> tuple[str, str, dict[str, Any]]:
+    """As a signed-in administrator, invite a new email address; returns (email, link token, invitation)."""
+    email = unique_email(label)
+    response = c.post(
+        "/v1/invitations",
+        json={"channel": "email", "destination": email, "role": role, "display_name": display_name or label.title()},
+    )
+    assert response.status_code == 201, response.text
+    return email, setup_link_token(latest_email_text(email)), response.json()
+
+
+def accept(base: str, token: str, email: str) -> Account:
+    """Accept an invitation link with a password and the emailed code."""
+    with new_client(base) as c:
+        before = len(emails_to(email))
+        started = c.post(f"/v1/invitation-tokens/{token}/acceptances", json={"password": PASSWORD})
+        assert started.status_code == 202, started.text
+        done = c.post(
+            "/v1/auth/mfa-verifications",
+            json={"challenge_id": started.json()["challenge_id"], "code": latest_code(email, before)},
+        )
+        assert done.status_code == 200, done.text
+        return Account(email=email, password=PASSWORD, user_id=done.json()["user"]["id"])
+
+
+def create_account(base: str, admin: "Account", role: str, label: str) -> Account:
+    """A new active user with the given role, invited by `admin` and accepted."""
+    with new_client(base) as c:
+        assert sign_in(c, admin).status_code == 200
+        email, token, _ = invite(c, role, label)
+    return accept(base, token, email)
 
 
 def create_admin_account(base: str, label: str = "admin") -> Account:
