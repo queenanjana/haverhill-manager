@@ -12,7 +12,10 @@ export function AppNav({ user }: { user: User }) {
         Today
       </NavLink>
       {user.role !== "member" && <NavLink to="/console">Console</NavLink>}
-      <NavLink to="/account">My account</NavLink>
+      <NavLink to="/account" end>
+        My account
+      </NavLink>
+      <NavLink to="/account/notifications">Notifications</NavLink>
       <button type="button" className="link" onClick={() => void signOut()}>
         Sign out
       </button>
