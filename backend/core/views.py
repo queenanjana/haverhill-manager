@@ -62,6 +62,15 @@ def spa_index(request: HttpRequest) -> HttpResponseBase:
 
 
 def api_not_found(request: HttpRequest) -> JsonResponse:
+    """Unknown API paths answer 404, except that /v1/admin/ answers 401 or 403 to anyone but an administrator."""
+    if request.path.startswith("/v1/admin/") or request.path == "/v1/admin":
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            response = problem_response(request, 401, "Sign in first.")
+            response["WWW-Authenticate"] = 'Session realm="haverhill"'
+            return response
+        if getattr(user, "role", None) != "admin":
+            return problem_response(request, 403, "Only an administrator can do this.")
     return problem_response(request, 404, "Not found.")
 
 
