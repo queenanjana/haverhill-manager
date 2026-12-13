@@ -8,12 +8,14 @@ import { ConsoleMembers } from "./pages/console/ConsoleMembers";
 import { ConsoleSchedules } from "./pages/console/ConsoleSchedules";
 import { ItemPage } from "./pages/ItemPage";
 import { Calendar } from "./pages/Calendar";
+import { Dashboard } from "./pages/Dashboard";
 import { MyAccount } from "./pages/MyAccount";
 import { NotificationSettings } from "./pages/NotificationSettings";
 import { OccurrencePage } from "./pages/OccurrencePage";
 import { PracticeLog } from "./pages/PracticeLog";
 import { PasswordReset } from "./pages/PasswordReset";
 import { QuickAdd } from "./pages/QuickAdd";
+import { ConsoleReports, Reports } from "./pages/Reports";
 import { SignIn } from "./pages/SignIn";
 import { Today } from "./pages/Today";
 
@@ -33,6 +35,8 @@ export function App() {
           <Route path="/add" element={<QuickAdd />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/practice" element={<PracticeLog />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="/items/:itemId" element={<ItemPage />} />
           <Route path="/console" element={<Navigate to="/console/schedules" replace />} />
           <Route path="/console/members" element={<ConsoleMembers />} />
@@ -43,12 +47,7 @@ export function App() {
               <ConsolePlaceholder title="Rewards" text="Points and rewards are coming in a later update." />
             }
           />
-          <Route
-            path="/console/reports"
-            element={
-              <ConsolePlaceholder title="Reports" text="Reports and trends are coming in a later update." />
-            }
-          />
+          <Route path="/console/reports" element={<ConsoleReports />} />
           <Route path="/console/system" element={<AdminInvitations />} />
           <Route path="/admin/invitations" element={<Navigate to="/console/system" replace />} />
           <Route path="*" element={<Today />} />
