@@ -1,5 +1,9 @@
 """Acceptance tests for REQ-016 (SPEC-001): one test per acceptance criterion."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-016): test bug, the app behaves as documented: the task_occurrence helper passed start_at twice (TypeError) in c3 and c4; callers now override its defaults.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 import httpx
 import pytest
 
@@ -17,7 +21,8 @@ from tests.acceptance.conftest import (
 
 
 def task_occurrence(c: httpx.Client, member_id: str, **fields: object) -> tuple[dict[str, object], dict[str, object]]:
-    task = create_item(c, type="task", title="Chore", start_at=in_hours(2), assignee_member_ids=[member_id], **fields)
+    defaults: dict[str, object] = {"type": "task", "title": "Chore", "start_at": in_hours(2)}
+    task = create_item(c, **(defaults | {"assignee_member_ids": [member_id]} | fields))
     return task, of_item(agenda(c, member_id=member_id), str(task["id"]))[0]
 
 

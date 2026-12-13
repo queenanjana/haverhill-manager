@@ -1,5 +1,10 @@
 """Acceptance tests for REQ-013 (SPEC-001): one test per acceptance criterion."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-013): test bug, the app behaves as documented: c5 moved the clock about 84 days, past the 30-day session limit (REQ-005), and got 401; now signs in again after the jump, and its window ends an hour after the 31st occurrence, since "to" is
+#   exclusive and the 30-day wall-clock end fell exactly on it.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -7,11 +12,13 @@ import httpx
 import pytest
 
 from tests.acceptance.conftest import (
+    Account,
     create_item,
     create_member,
     household_zone,
     in_hours,
     set_clock,
+    sign_in,
     stamp,
 )
 
@@ -126,7 +133,9 @@ def next_dst_change(zone: ZoneInfo, after: datetime) -> datetime:
 
 @pytest.mark.req("REQ-013")
 @pytest.mark.spec("SPEC-001")
-def test_req013_c5_household_time_zone_observes_daylight_saving(base_url: str, admin_client: httpx.Client) -> None:
+def test_req013_c5_household_time_zone_observes_daylight_saving(
+    base_url: str, admin_client: httpx.Client, admin_account: Account
+) -> None:
     """REQ-013 criterion 5: WHEN the household time zone observes daylight saving THE SYSTEM SHALL keep occurrences at the same local time."""
     member = create_member(admin_client, "Maya")
     toronto = ZoneInfo("America/Toronto")
@@ -134,6 +143,7 @@ def test_req013_c5_household_time_zone_observes_daylight_saving(base_url: str, a
     week_before_change = next_dst_change(toronto, real_now) - timedelta(days=7)
     if week_before_change > real_now:
         set_clock(base_url, (week_before_change - real_now).total_seconds())  # the series must cross a change
+        assert sign_in(admin_client, admin_account).status_code == 200  # sessions end after 30 days (REQ-005)
     with household_zone(base_url, "America/Toronto"):
         local_day = max(week_before_change, real_now).astimezone(toronto).date() + timedelta(days=1)
         start = datetime(local_day.year, local_day.month, local_day.day, 7, 0, tzinfo=toronto)
@@ -143,7 +153,7 @@ def test_req013_c5_household_time_zone_observes_daylight_saving(base_url: str, a
         )  # fmt: skip
         params = {
             "from": stamp(start - timedelta(hours=1)),
-            "to": stamp(start + timedelta(days=30)),
+            "to": stamp(start + timedelta(days=30, hours=1)),  # "to" is exclusive; 31 local days
             "item_id": item["id"],
         }
         rows = admin_client.get("/v1/occurrences", params=params).json()["data"]

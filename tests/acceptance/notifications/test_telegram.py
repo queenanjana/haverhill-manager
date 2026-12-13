@@ -1,6 +1,10 @@
 """Acceptance tests for REQ-034 (SPEC-001): one test per acceptance criterion. Telegram is a staging double of
 the Bot API; the app's bot service long-polls it like the real one."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-034): test bug, the app behaves as documented: c1 failed by 0.08 s because the test machine clock runs behind staging; now allows 5 s of skew.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 import random
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -71,7 +75,7 @@ def test_req034_c1_starts_linking(base_url: str, admin_client: httpx.Client, adm
         link = c.post("/v1/me/telegram-links", json={}).json()
         assert link["link_url"].startswith("https://t.me/") and link["linked"] is False
         lifetime = datetime.fromisoformat(link["expires_at"].replace("Z", "+00:00")) - datetime.now(UTC)
-        assert timedelta(minutes=14) < lifetime <= timedelta(minutes=15)
+        assert timedelta(minutes=14) < lifetime <= timedelta(minutes=15, seconds=5)  # allows for clock skew
         try:
             set_clock(base_url, 16 * 60)
             press_start(chat_id + 1, link["link_url"])

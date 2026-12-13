@@ -1,7 +1,12 @@
 """Acceptance tests for REQ-027 (SPEC-001): one test per acceptance criterion."""
 
+# Change history
+# 2026-12-13T12:15:00.000Z SPEC-002 (REQ-027): test bug, the app behaves as documented: c1 kept the oldest event per action of a newest-first list, so it compared the older of two invitations; now keeps the newest.
+#   Approved by: 223433117+queenanjana@users.noreply.github.com (chat, 2026-12-13T12:09:38.000Z).
+
 import uuid
 from datetime import datetime
+from typing import Any
 
 import httpx
 import pytest
@@ -29,8 +34,11 @@ def test_req027_c1_sign_failed_sign_invitation_role_change(
     assert admin_client.patch(f"/v1/admin/users/{parent.user_id}", json={"role": "member"}).status_code == 200
     assert admin_client.patch("/v1/admin/settings", json={"backup_time": "03:17"}).status_code == 200
 
-    mine = {e["action"]: e for e in audit(admin_client, actor_user_id=admin_account.user_id)}
-    theirs = {e["action"]: e for e in audit(admin_client, actor_user_id=parent.user_id)}
+    mine: dict[str, dict[str, Any]] = {}
+    theirs: dict[str, dict[str, Any]] = {}
+    for events, actor in ((mine, admin_account.user_id), (theirs, parent.user_id)):
+        for event in audit(admin_client, actor_user_id=actor):  # newest first: keep each action's latest
+            events.setdefault(event["action"], event)
     expected = [
         (theirs, "auth.sign_in", parent.user_id),
         (theirs, "auth.sign_in_failed", parent.user_id),
