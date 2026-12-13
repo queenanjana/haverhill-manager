@@ -181,3 +181,62 @@ a.button {
   text-decoration: none;
   margin-bottom: 0.75rem;
 }
+
+/* Calendar (REQ-015) and practice (REQ-017) */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: #e5e7eb;
+  border: 1px solid #e5e7eb;
+}
+.calendar-head {
+  background: #f9fafb;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 0.25rem;
+}
+.calendar-day {
+  background: #fff;
+  min-height: 6rem;
+  padding: 0.25rem;
+  font-size: 0.8rem;
+  overflow: hidden;
+}
+.calendar-week .calendar-day {
+  min-height: 14rem;
+}
+.calendar-day.today .calendar-date {
+  font-weight: 700;
+  color: #7c3aed;
+}
+.calendar-day.other-month {
+  background: #f9fafb;
+  color: #9ca3af;
+}
+.calendar-day ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.calendar-day li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calendar-day li.status-cancelled {
+  text-decoration: line-through;
+}
+input.minutes {
+  width: 4.5rem;
+}
+.timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+}

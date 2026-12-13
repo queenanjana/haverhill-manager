@@ -108,3 +108,28 @@ class Occurrence(models.Model):
 
     def __str__(self) -> str:
         return f"{self.item_id} at {self.scheduled_at}"
+
+
+class PracticeSession(models.Model):
+    """Minutes of music practice (REQ-017): from completing a practice task, or logged on their own."""
+
+    id = models.CharField(primary_key=True, max_length=36, default=uuid7, editable=False)
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="+")
+    occurrence = models.OneToOneField(
+        Occurrence, null=True, blank=True, on_delete=models.CASCADE, related_name="practice_session"
+    )
+    instrument = models.CharField(max_length=60)
+    started_at = models.DateTimeField()
+    duration_minutes = models.PositiveIntegerField()
+    notes = models.TextField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "practice_sessions"
+        indexes = (models.Index(fields=["member", "started_at"]),)
+
+    def __str__(self) -> str:
+        return f"{self.member_id} {self.instrument} {self.duration_minutes} min"

@@ -73,3 +73,11 @@ class AcknowledgementSerializer(StrictSerializer):
 class OccurrencePatchSerializer(StrictSerializer):
     scheduled_at = UtcDateTimeField(required=False)
     note = serializers.CharField(allow_null=True, allow_blank=True, required=False)
+
+
+class PracticeSessionSerializer(StrictSerializer):
+    member_id = serializers.CharField(max_length=36)
+    instrument = serializers.CharField(max_length=60, allow_blank=False)
+    started_at = UtcDateTimeField()
+    duration_minutes = serializers.IntegerField(min_value=1, max_value=600)
+    notes = serializers.CharField(max_length=2000, allow_null=True, allow_blank=True, required=False)

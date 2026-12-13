@@ -10,7 +10,7 @@ from accounts.models import User
 from core.clock import now
 from core.problems import ProblemError
 from scheduling.models import Occurrence
-from scheduling.services import generation
+from scheduling.services import generation, practice
 from scheduling.services.access import can_edit, root_of
 from scheduling.services.timing import reminder_deadline, task_deadline
 
@@ -62,6 +62,7 @@ def complete(user: User, occurrence: Occurrence, data: dict[str, Any]) -> Occurr
     if data.get("practice_minutes") is not None:
         occurrence.practice_minutes = data["practice_minutes"]
     occurrence.save()
+    practice.record_completion(user, occurrence, data.get("practice_minutes"))
     stop_linked_reminders(occurrence)
     return occurrence
 
@@ -90,6 +91,7 @@ def undo_completion(occurrence: Occurrence) -> Occurrence:
     occurrence.completed_at = occurrence.completed_by = occurrence.completion_recorded_at = None
     occurrence.practice_minutes = None
     occurrence.save()
+    practice.forget_completion(occurrence)
     restore_linked_reminders(occurrence)
     return occurrence
 
