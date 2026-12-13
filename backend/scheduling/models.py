@@ -94,6 +94,9 @@ class Occurrence(models.Model):
     completion_recorded_at = models.DateTimeField(null=True, blank=True)
     stopped = models.BooleanField(default=False)  # a linked reminder stopped because its task or event closed
     skip_reason = models.CharField(max_length=500, null=True, blank=True)
+    skipped_by = models.ForeignKey(  # REQ-038: a parent's skip is excused, a member's is not
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     note = models.TextField(null=True, blank=True)
     practice_minutes = models.PositiveIntegerField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)

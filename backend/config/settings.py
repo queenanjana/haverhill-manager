@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "notifications",
     "reports",
     "admin_console",
+    "rewards",
 ]
 
 MIDDLEWARE = [

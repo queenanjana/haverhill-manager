@@ -68,13 +68,14 @@ def complete(user: User, occurrence: Occurrence, data: dict[str, Any]) -> Occurr
 
 
 @transaction.atomic
-def skip(occurrence: Occurrence, reason: str) -> Occurrence:
+def skip(occurrence: Occurrence, reason: str, user: User | None = None) -> Occurrence:
     if occurrence.item.type != "task":
         raise _wrong_kind("task")
     if occurrence.status not in ("pending", "missed"):
         raise _conflict(f"This task is already {occurrence.status}.")
     occurrence.status = "skipped"
     occurrence.skip_reason = reason or None
+    occurrence.skipped_by = user
     occurrence.save()
     stop_linked_reminders(occurrence)
     return occurrence
@@ -124,6 +125,7 @@ def cancel(user: User, occurrence: Occurrence, reason: str) -> Occurrence:
         raise _conflict(f"This event is already {occurrence.status}.")
     occurrence.status = "cancelled"
     occurrence.skip_reason = reason or None
+    occurrence.skipped_by = user
     occurrence.save()
     stop_linked_reminders(occurrence)
     return occurrence
