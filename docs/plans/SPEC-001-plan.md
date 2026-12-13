@@ -887,14 +887,14 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-03 | UC-015 | T01 | #5 | Released |
 | PHASE-03 | UC-015 | T02 | #5 | Released |
 | PHASE-03 | UC-015 | T03 | #5 | Released |
-| PHASE-04 | UC-016 | T01 | | Not started |
-| PHASE-04 | UC-016 | T02 | | Not started |
-| PHASE-04 | UC-016 | T03 | | Not started |
-| PHASE-04 | UC-017 | T01 | | Not started |
-| PHASE-04 | UC-017 | T02 | | Not started |
-| PHASE-04 | UC-018 | T01 | | Not started |
-| PHASE-04 | UC-018 | T02 | | Not started |
-| PHASE-04 | UC-018 | T03 | | Not started |
+| PHASE-04 | UC-016 | T01 | #6 | Released |
+| PHASE-04 | UC-016 | T02 | #6 | Released |
+| PHASE-04 | UC-016 | T03 | #6 | Released |
+| PHASE-04 | UC-017 | T01 | #6 | Released |
+| PHASE-04 | UC-017 | T02 | #6 | Released |
+| PHASE-04 | UC-018 | T01 | #6 | Released |
+| PHASE-04 | UC-018 | T02 | #6 | Released |
+| PHASE-04 | UC-018 | T03 | #6 | Released |
 | PHASE-05 | UC-019 | T01 | | Not started |
 | PHASE-05 | UC-019 | T02 | | Not started |
 | PHASE-05 | UC-020 | T01 | | Not started |
@@ -949,5 +949,6 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T05:27:37.000Z | SPEC-001-UC-018-T03 sends the change notice on the kid's sign-in channel (email or SMS) instead of in-app; occurrences gain an internal `slot_at` column; a staging hook sets the household time zone for the daylight-saving test | The spec has no in-app notice surface; `slot_at` keeps moved occurrences from being refilled; America/Edmonton no longer observes daylight saving | #6 | Pending: Anjana | SPEC-001-UC-016, SPEC-001-UC-018 (changed) |
 | 2026-12-13T05:17:31.000Z | SPEC-001-UC-008 criterion 3 (REQ-011 c3) and SPEC-001-UC-012 criterion 1 (REQ-042 c1) are verified in SPEC-001-PHASE-05; SPEC-001-UC-011 criterion 3 (REQ-041 c3) in SPEC-001-PHASE-07; the phase 03 branch is `spec-001/phase-03-members-items` | Reminder delivery arrives in PHASE-05 and reports in PHASE-07; their tests stay pending until then | #5 | Pending: Anjana | SPEC-001-UC-008, SPEC-001-UC-011, SPEC-001-UC-012 (changed) |
 | 2026-12-13T05:05:44.000Z | SPEC-001-UC-004 criteria 5 and 6 (REQ-007 c1, c2) are verified in SPEC-001-PHASE-03 instead of PHASE-02 | They need member profiles, items and occurrences, which PHASE-03 adds; their tests stay pending until then | #4 | Pending: Anjana | SPEC-001-UC-004 (changed) |

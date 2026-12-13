@@ -21,7 +21,7 @@ from scheduling.serializers import (
     OccurrencePatchSerializer,
     ReasonSerializer,
 )
-from scheduling.services import items, occurrences
+from scheduling.services import generation, items, occurrences
 from scheduling.services.access import find_item, find_occurrence, visible_items, visible_occurrences
 from scheduling.services.render import item_etag, occurrence_etag, render_item, render_occurrence
 
@@ -118,12 +118,16 @@ class OccurrencesView(APIView):
     """GET /v1/occurrences: what the user may see in a range, ordered by time, paginated by cursor."""
 
     def get(self, request: Request) -> Response:
+        generation.extend_all()  # once per household day, if the job has not already
         occurrences.sweep_overdue()
         start, end = _range(request)
         params = request.query_params
         rows = visible_occurrences(_user(request)).filter(scheduled_at__gte=start, scheduled_at__lt=end)
         if params.get("member_id"):
-            rows = rows.filter(member_id=params["member_id"])
+            member = params["member_id"]  # shared (`any`) occurrences count for each of their assignees
+            rows = rows.filter(
+                Q(member_id=member) | Q(member__isnull=True, item__assignees__member_id=member)
+            ).distinct()
         if params.get("type"):
             rows = rows.filter(item__type__in=params["type"].split(","))
         if params.get("status"):

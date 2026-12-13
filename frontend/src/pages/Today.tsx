@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import type { User } from "../api/auth";
 import {
@@ -27,7 +28,7 @@ function Row({ occurrence, zone }: { occurrence: Occurrence; zone: string }) {
     <li className={`status-${o.status}`}>
       <span>
         <span className="dot" style={{ background: o.member?.colour ?? "#9CA3AF" }} aria-hidden />
-        {formatTime(o.scheduled_at, zone)} · {o.item.title}
+        {formatTime(o.scheduled_at, zone)} · <Link to={`/items/${o.item.id}`}>{o.item.title}</Link>
         <span className="muted">
           {" "}
           · {o.member?.display_name ?? "Anyone"} · {o.status}
@@ -66,6 +67,9 @@ export function TodayList({ user }: { user: User }) {
   const rows = (today.data ?? []).filter(shown);
   return (
     <>
+      <Link to="/add" className="button">
+        + Add
+      </Link>
       {today.isPending && <p className="muted">Loading…</p>}
       {today.data && rows.length === 0 && <p className="muted">Nothing for today.</p>}
       <ul className="rows">

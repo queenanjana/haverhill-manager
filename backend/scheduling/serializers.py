@@ -8,6 +8,18 @@ CHANNELS = ["ntfy", "telegram", "email", "sms", "push"]
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
+class UntilField(serializers.Field[object, object, object, object]):
+    """`rrule_until` takes an end date (`2026-12-18`, through that local day) or a UTC timestamp."""
+
+    def to_internal_value(self, data: object) -> object:
+        if isinstance(data, str) and len(data) == 10:
+            return serializers.DateField().to_internal_value(data)
+        return UtcDateTimeField().to_internal_value(data)
+
+    def to_representation(self, value: object) -> object:
+        return value
+
+
 class ReminderSerializer(StrictSerializer):
     offset_minutes = serializers.IntegerField(min_value=0, max_value=60 * 24 * 30, default=0)
     channels = serializers.ListField(child=serializers.ChoiceField(choices=CHANNELS), allow_null=True, default=None)
@@ -25,7 +37,7 @@ class ItemSerializer(StrictSerializer):
     start_date = serializers.DateField(allow_null=True, required=False)
     duration_minutes = serializers.IntegerField(min_value=1, max_value=60 * 24 * 14, allow_null=True, required=False)
     rrule = serializers.CharField(max_length=500, allow_null=True, allow_blank=True, required=False)
-    rrule_until = UtcDateTimeField(allow_null=True, required=False)
+    rrule_until = UntilField(allow_null=True, required=False)
     active_window_start = serializers.RegexField(HHMM, allow_null=True, required=False)
     active_window_end = serializers.RegexField(HHMM, allow_null=True, required=False)
     assignment_mode = serializers.ChoiceField(choices=["each", "any", "rotate"], required=False)

@@ -4,6 +4,7 @@ A task owns a linked calendar event (same schedule) and one or more linked remin
 reminders; a reminder may stand alone. Linked items follow their parent's schedule.
 """
 
+from datetime import date, datetime
 from typing import Any
 
 from django.db import transaction
@@ -14,7 +15,7 @@ from accounts.models import User
 from core.clock import now
 from core.problems import ProblemError
 from scheduling.models import Item, ItemAssignee
-from scheduling.services import generation
+from scheduling.services import generation, notices, recurrence
 from scheduling.services.access import require_edit
 
 SCHEDULE_FIELDS = ("all_day", "start_at", "start_date", "duration_minutes", "rrule", "rrule_until")
@@ -44,7 +45,9 @@ def _assignees(user: User, member_ids: list[str]) -> list[Member]:
 
 def _check(user: User, item: Item, data: dict[str, Any]) -> None:
     if item.rrule:
-        raise invalid("rrule", "Repeating schedules are not available yet.")
+        item.rrule = recurrence.validate(item.rrule)
+    if bool(item.active_window_start) != bool(item.active_window_end):
+        raise invalid("active_window_end", "Give both ends of the active window, or neither.")
     if item.all_day and item.start_date is None:
         raise invalid("start_date", "An all-day item needs a date.")
     if not item.all_day and item.start_at is None and item.parent_item is None:
@@ -62,6 +65,8 @@ def _apply(item: Item, data: dict[str, Any]) -> None:
         if field in data:
             value = data[field]
             setattr(item, field, value if value != "" else None)
+    if isinstance(data.get("rrule_until"), date) and not isinstance(data["rrule_until"], datetime):
+        item.rrule_until = recurrence.until_from_date(data["rrule_until"])
 
 
 def _set_assignees(item: Item, members: list[Member]) -> None:
@@ -165,6 +170,8 @@ def update(user: User, item: Item, data: dict[str, Any], if_match: str | None) -
         generation.regenerate(item)
     else:
         generation.regenerate(root_item(item))
+    root = root_item(item)
+    transaction.on_commit(lambda: notices.item_changed_by_parent(user, root, "changed"))
     return item
 
 
@@ -178,6 +185,8 @@ def root_item(item: Item) -> Item:
 def archive(user: User, item: Item) -> None:
     """REQ-012: archive the item and its linked items; future occurrences go, past ones stay."""
     require_edit(user, item)
+    root = root_item(item)
+    transaction.on_commit(lambda: notices.item_changed_by_parent(user, root, "deleted" if root is item else "changed"))
     stamp = now()
     pending = [item]
     while pending:
