@@ -9,10 +9,10 @@ export function AppNav({ user }: { user: User }) {
   return (
     <nav className="nav" aria-label="Main">
       <NavLink to="/" end>
-        Home
+        Today
       </NavLink>
+      {user.role !== "member" && <NavLink to="/console">Console</NavLink>}
       <NavLink to="/account">My account</NavLink>
-      {user.role === "admin" && <NavLink to="/admin/invitations">Invitations</NavLink>}
       <button type="button" className="link" onClick={() => void signOut()}>
         Sign out
       </button>

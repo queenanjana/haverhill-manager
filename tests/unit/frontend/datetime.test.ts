@@ -45,3 +45,15 @@ describe("[REQ-010] time zone picker", () => {
     expect([...zones].sort()).toEqual(zones);
   });
 });
+
+describe("[REQ-012] local input conversion", () => {
+  it("converts a household time to UTC and back", async () => {
+    const { localInputToUtc, utcToLocalInput, dayBounds } =
+      await import("../../../frontend/src/utils/datetime");
+    expect(localInputToUtc("2026-12-12T19:30", "America/Edmonton")).toBe("2026-12-13T01:30:00.000Z");
+    expect(localInputToUtc("2026-07-01T09:00", "America/Toronto")).toBe("2026-07-01T13:00:00.000Z");
+    expect(utcToLocalInput("2026-12-13T01:30:00.000Z", "America/Edmonton")).toBe("2026-12-12T19:30");
+    const bounds = dayBounds("America/Edmonton", new Date("2026-12-13T01:30:00.000Z"));
+    expect(bounds).toEqual({ from: "2026-12-12T06:00:00.000Z", to: "2026-12-13T06:00:00.000Z" });
+  });
+});

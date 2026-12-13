@@ -10,8 +10,7 @@ import {
   type NewInvitation,
 } from "../api/invitations";
 import { Feedback, useAction } from "../components/account/useAction";
-import { Layout } from "../components/Layout";
-import { RequireUser } from "../components/RequireUser";
+import { ConsoleLayout } from "./console/ConsoleLayout";
 import { displayZone, formatDateTime } from "../utils/datetime";
 
 const KEY = ["invitations"] as const;
@@ -128,16 +127,20 @@ function InvitationList({ user }: { user: User }) {
   );
 }
 
-/** REQ-002: administrators invite people by email or text message, and revoke or re-send invitations. */
+/** REQ-002 under System (REQ-037): administrators invite people and revoke or re-send invitations. */
 export function AdminInvitations() {
   return (
-    <RequireUser adminOnly>
-      {(user) => (
-        <Layout title="Invitations" user={user}>
-          <InviteForm />
-          <InvitationList user={user} />
-        </Layout>
-      )}
-    </RequireUser>
+    <ConsoleLayout title="System: invitations">
+      {(user) =>
+        user.role === "admin" ? (
+          <>
+            <InviteForm />
+            <InvitationList user={user} />
+          </>
+        ) : (
+          <p>Only an administrator can open System.</p>
+        )
+      }
+    </ConsoleLayout>
   );
 }

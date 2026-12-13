@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 import { AcceptInvitation } from "./pages/AcceptInvitation";
 import { AdminInvitations } from "./pages/AdminInvitations";
-import { Home } from "./pages/Home";
+import { ConsolePlaceholder } from "./pages/console/ConsoleLayout";
+import { ConsoleMembers } from "./pages/console/ConsoleMembers";
+import { ConsoleSchedules } from "./pages/console/ConsoleSchedules";
 import { MyAccount } from "./pages/MyAccount";
 import { PasswordReset } from "./pages/PasswordReset";
 import { SignIn } from "./pages/SignIn";
+import { Today } from "./pages/Today";
 
 const queryClient = new QueryClient();
 
@@ -19,8 +22,24 @@ export function App() {
           <Route path="/invite/:token" element={<AcceptInvitation />} />
           <Route path="/password-reset" element={<PasswordReset />} />
           <Route path="/account" element={<MyAccount />} />
-          <Route path="/admin/invitations" element={<AdminInvitations />} />
-          <Route path="*" element={<Home />} />
+          <Route path="/console" element={<Navigate to="/console/schedules" replace />} />
+          <Route path="/console/members" element={<ConsoleMembers />} />
+          <Route path="/console/schedules" element={<ConsoleSchedules />} />
+          <Route
+            path="/console/rewards"
+            element={
+              <ConsolePlaceholder title="Rewards" text="Points and rewards are coming in a later update." />
+            }
+          />
+          <Route
+            path="/console/reports"
+            element={
+              <ConsolePlaceholder title="Reports" text="Reports and trends are coming in a later update." />
+            }
+          />
+          <Route path="/console/system" element={<AdminInvitations />} />
+          <Route path="/admin/invitations" element={<Navigate to="/console/system" replace />} />
+          <Route path="*" element={<Today />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
