@@ -26,6 +26,30 @@ export function precacheList(dist: string): { url: string; revision: string }[] 
     .sort((a, b) => a.url.localeCompare(b.url));
 }
 
+/** Builds dist/sw.js as one self-contained classic script, as service workers need. */
+export async function buildWorker(dist: string): Promise<void> {
+  await build({
+    configFile: false,
+    logLevel: "warn",
+    // Library mode leaves `process.env.NODE_ENV` in Workbox's code, and a worker has no `process`.
+    define: {
+      "self.__WB_MANIFEST": JSON.stringify(precacheList(dist)),
+      "process.env.NODE_ENV": JSON.stringify("production"),
+    },
+    build: {
+      outDir: dist,
+      emptyOutDir: false,
+      copyPublicDir: false,
+      lib: {
+        entry: join(import.meta.dirname, "sw.ts"),
+        formats: ["iife"],
+        name: "sw",
+        fileName: () => "sw.js",
+      },
+    },
+  });
+}
+
 export function serviceWorker(): Plugin {
   let dist = "dist";
   return {
@@ -35,22 +59,7 @@ export function serviceWorker(): Plugin {
       dist = join(config.root, config.build.outDir);
     },
     async closeBundle() {
-      await build({
-        configFile: false,
-        logLevel: "warn",
-        define: { "self.__WB_MANIFEST": JSON.stringify(precacheList(dist)) },
-        build: {
-          outDir: dist,
-          emptyOutDir: false,
-          copyPublicDir: false,
-          lib: {
-            entry: join(import.meta.dirname, "sw.ts"),
-            formats: ["iife"],
-            name: "sw",
-            fileName: () => "sw.js",
-          },
-        },
-      });
+      await buildWorker(dist);
     },
   };
 }

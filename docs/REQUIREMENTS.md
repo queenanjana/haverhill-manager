@@ -484,6 +484,7 @@ See the dev-standards rule `requirements-specs` for the workflow.
 
 ## Changelog
 <!-- Newest first. ISO 8601 UTC. One line per change: what changed and why. -->
+- 2026-12-13T12:05:00.000Z: The service worker now starts in browsers, restoring documented behaviour (REQ-030): its build left Node's `process.env.NODE_ENV` in Workbox's code, so the worker failed on load and the app could not be installed or used offline.
 - 2026-12-13T08:30:00.000Z: Fixes found by the first full staging run, restoring documented behaviour: the web app manifest is served as `application/manifest+json` (REQ-030), audit events list newest first by their recorded time even when staging moves the clock (REQ-027), and a failed Telegram delivery records Telegram's own reason (REQ-018, REQ-029).
 - 2026-12-13T07:50:00.000Z: REQ-038 and REQ-039 interfaces list what SPEC-001-PHASE-10 needed beyond the spec's table list: `occurrences.skipped_by` (a parent's skip is excused, a member's is not), `reward_evaluations` (each member's day and week is evaluated once, even when it earns nothing) and `points_ledger.notified_at` (points notices wait for quiet hours to end).
 - 2026-12-12T19:10:00.000Z: REQ-001 to REQ-042 proposed (SPEC-001), revised with Anjana's answers to the open questions (network, notification channels, time zones, SMS, trusted devices, kids' own tasks and reminders, parent console, rewards, and the task / calendar event / reminder model).

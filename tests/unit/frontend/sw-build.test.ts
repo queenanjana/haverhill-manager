@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { precacheList } from "../../../frontend/sw/build";
+import { buildWorker, precacheList } from "../../../frontend/sw/build";
 
 describe("[REQ-030] offline app shell", () => {
   it("precaches the app's files with content hashes, but not the worker or other files", () => {
@@ -20,4 +20,12 @@ describe("[REQ-030] offline app shell", () => {
     writeFileSync(join(dist, "index.html"), "<html>changed</html>");
     expect(precacheList(dist)[1]?.revision).not.toBe(list[1]?.revision);
   });
+
+  it("builds a worker that runs without Node's `process`, which a browser worker lacks", async () => {
+    const dist = mkdtempSync(join(tmpdir(), "hvh-dist-"));
+    writeFileSync(join(dist, "index.html"), "<html></html>");
+    await buildWorker(dist);
+    const code = readFileSync(join(dist, "sw.js"), "utf8");
+    expect(code).not.toMatch(/\bprocess\./);
+  }, 60_000);
 });
