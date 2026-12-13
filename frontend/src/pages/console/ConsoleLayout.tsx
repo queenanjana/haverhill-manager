@@ -32,7 +32,3 @@ export function ConsoleLayout({ title, children }: { title: string; children: (u
     </RequireUser>
   );
 }
-
-export function ConsolePlaceholder({ title, text }: { title: string; text: string }) {
-  return <ConsoleLayout title={title}>{() => <p className="muted">{text}</p>}</ConsoleLayout>;
-}
