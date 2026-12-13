@@ -7,6 +7,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from accounts.models import User
 from accounts.services import throttle
 from accounts.services.identifiers import normalize_email, normalize_phone
+from core import audit
 from core.problems import ProblemError
 
 
@@ -40,5 +41,9 @@ def check_credentials(identifier: str, password: str, address: str) -> User:
         valid = user.check_password(password)
     if not valid or user is None or not user.is_active:
         throttle.record_signin_failure(identifier, address)
+        known = user.pk if user is not None else None
+        audit.record(
+            "auth.sign_in_failed", actor_id=known, target_type="user" if known else None, target_id=known, ip=address
+        )
         raise invalid_credentials()
     return user

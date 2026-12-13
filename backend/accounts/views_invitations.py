@@ -8,9 +8,14 @@ from accounts.models import Invitation, User
 from accounts.serializers import InvitationSerializer, ResetConfirmSerializer, ResetStartSerializer
 from accounts.services import invitations, resets
 from accounts.views import PublicView
+from core import audit
 from core.idempotency import idempotent
 from core.pagination import paginate
 from core.permissions import IsAdmin
+
+
+def _actor(request: Request) -> str | None:
+    return request.user.pk if isinstance(request.user, User) else None
 
 
 class InvitationsView(APIView):
@@ -28,6 +33,10 @@ class InvitationsView(APIView):
         data.is_valid(raise_exception=True)
         assert isinstance(request.user, User)
         invitation = invitations.create(data.validated_data, request.user)
+        audit.record(
+            "invitation.created", actor_id=request.user.pk, target_type="invitation", target_id=invitation.pk,
+            ip=audit.address(request._request), channel=invitation.channel, role=invitation.role,
+        )  # fmt: skip
         return Response(
             invitations.render(invitation), status=201, headers={"Location": f"/v1/invitations/{invitation.pk}"}
         )
@@ -40,6 +49,8 @@ class InvitationView(APIView):
 
     def delete(self, request: Request, invitation_id: str) -> Response:
         invitations.revoke(invitations.find(invitation_id))
+        audit.record("invitation.revoked", actor_id=_actor(request), target_type="invitation", target_id=invitation_id,
+                     ip=audit.address(request._request))  # fmt: skip
         return Response(status=204)
 
 
@@ -51,6 +62,8 @@ class InvitationResendView(APIView):
     @idempotent
     def post(self, request: Request, invitation_id: str) -> Response:
         invitation = invitations.resend(invitations.find(invitation_id))
+        audit.record("invitation.resent", actor_id=_actor(request), target_type="invitation", target_id=invitation_id,
+                     ip=audit.address(request._request))  # fmt: skip
         return Response(invitations.render(invitation), status=202)
 
 
@@ -69,5 +82,7 @@ class PasswordResetConfirmationView(PublicView):
     def post(self, request: Request, reset_id: str) -> Response:
         data = ResetConfirmSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        resets.confirm(reset_id, data.validated_data["code"].strip(), data.validated_data["password"])
+        user = resets.confirm(reset_id, data.validated_data["code"].strip(), data.validated_data["password"])
+        audit.record("user.password_reset", actor_id=user.pk, target_type="user", target_id=user.pk,
+                     ip=audit.address(request._request))  # fmt: skip
         return Response(status=204)
