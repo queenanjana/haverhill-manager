@@ -4,6 +4,10 @@ Newest first. ISO 8601 UTC. Each phase adds an entry naming its phase ID.
 
 ## Unreleased
 
+### SPEC-001-PHASE-09: installable app and Android APK
+- The web app installs as a PWA and keeps the last screens readable offline (changes need a connection).
+- A sideloaded Android app (`scripts/android/build-apk.sh`) shows reminders as phone notifications through UnifiedPush with the ntfy app, with no Google services, and shows a "Not connected" screen away from home.
+
 ### SPEC-001-PHASE-08: system pages in the console
 - Administrators manage users (roles, disabling, second-step resets, signing out everywhere), household settings and the SMS provider, send test messages, read the audit and delivery logs, and take and download backups (nightly, kept 30 days).
 - 2026-12-13T05:53:59.267Z: SPEC-001-PHASE-07 (#9): completion, practice, streak and daily summary reports with CSV export; Dashboard and Reports screens.

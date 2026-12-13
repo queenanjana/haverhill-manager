@@ -931,10 +931,10 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-08 | UC-033 | T01 | #10 | Released |
 | PHASE-08 | UC-033 | T02 | #10 | Released |
 | PHASE-08 | UC-033 | T03 | #10 | Released |
-| PHASE-09 | UC-034 | T01 | | Not started |
-| PHASE-09 | UC-035 | T01 | | Not started |
-| PHASE-09 | UC-035 | T02 | | Not started |
-| PHASE-09 | UC-035 | T03 | | Not started |
+| PHASE-09 | UC-034 | T01 | #11 | Released |
+| PHASE-09 | UC-035 | T01 | #11 | Released |
+| PHASE-09 | UC-035 | T02 | #11 | Released |
+| PHASE-09 | UC-035 | T03 | #11 | Released |
 | PHASE-10 | UC-036 | T01 | | Not started |
 | PHASE-10 | UC-036 | T02 | | Not started |
 | PHASE-10 | UC-036 | T03 | | Not started |
@@ -955,6 +955,7 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T07:30:00.000Z | SPEC-001-UC-035: the Android app is a Capacitor WebView on the server address with native UnifiedPush code (connector 3.3.6), its unit tests live in `tests/unit/android/` and run from `scripts/test/unit.sh`; the REQ-031 acceptance tests drive an emulator through adb, and the REQ-031 c1 test needs the ntfy app prepared on the device (`scripts/test/android-device.sh`, added before the staging run) | No Capacitor UnifiedPush plugin exists; the plan names the device setup only implicitly | #11 | Pending: Anjana | SPEC-001-UC-035 (changed) |
 | 2026-12-13T06:40:00.000Z | SPEC-001-UC-033-T02 also enables the deferred REQ-018 c3 and REQ-035 tests; the delivery log endpoint landed with UC-033-T01; staging shortens retry backoff (`NOTIFICATION_BACKOFF_SECONDS`) and its Telegram double fails chats below 0 so a failed delivery can be observed | Needed to verify the failure record and provider switch through the new admin pages | #10 | Pending: Anjana | SPEC-001-UC-019, SPEC-001-UC-022, SPEC-001-UC-033 (changed) |
 | 2026-12-13T05:53:59.267Z | SPEC-001-UC-011 criterion 3 (REQ-041 c3) moves to SPEC-001-PHASE-10, where rewards arrive (its report half is in place in PHASE-07); task SPEC-001-UC-029-T02 added for the acceptance tests | REQ-041 c3 covers rewards too, which PHASE-10 adds | #9 | Pending: Anjana | SPEC-001-UC-011, SPEC-001-UC-029 (changed) |
 | 2026-12-13T05:47:00.098Z | The practice-report half of SPEC-001-UC-024 criterion 2 (REQ-017 c2) is verified by the REQ-022 report test in SPEC-001-PHASE-07; task SPEC-001-UC-024-T03 added for the acceptance tests | Practice reports arrive in PHASE-07 | #8 | Pending: Anjana | SPEC-001-UC-024, SPEC-001-UC-027 (changed) |
