@@ -11,6 +11,8 @@ export function AppNav({ user }: { user: User }) {
       <NavLink to="/" end>
         Today
       </NavLink>
+      <NavLink to="/calendar">Calendar</NavLink>
+      <NavLink to="/practice">Practice</NavLink>
       {user.role !== "member" && <NavLink to="/console">Console</NavLink>}
       <NavLink to="/account" end>
         My account

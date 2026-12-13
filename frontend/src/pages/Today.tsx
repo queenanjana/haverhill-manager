@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import type { User } from "../api/auth";
@@ -24,11 +25,14 @@ export function Row({ occurrence, zone }: { occurrence: Occurrence; zone: string
   const refresh = () => client.invalidateQueries({ queryKey: KEY });
   const act = useMutation({ mutationFn: (action: () => Promise<unknown>) => action(), onSettled: refresh });
   const o = occurrence;
+  const [minutes, setMinutes] = useState(String(o.item.target_minutes ?? ""));
+  const practice = o.item.instrument !== null;
   return (
     <li className={`status-${o.status}`}>
       <span>
         <span className="dot" style={{ background: o.member?.colour ?? "#9CA3AF" }} aria-hidden />
         {formatTime(o.scheduled_at, zone)} · <Link to={`/items/${o.item.id}`}>{o.item.title}</Link>
+        {o.practice_minutes !== null && <span className="muted"> · {o.practice_minutes} min</span>}
         <span className="muted">
           {" "}
           · {o.member?.display_name ?? "Anyone"} · {o.status}
@@ -37,7 +41,23 @@ export function Row({ occurrence, zone }: { occurrence: Occurrence; zone: string
       <span>
         {o.can_complete && (
           <>
-            <button type="button" onClick={() => act.mutate(() => completeOccurrence(o.id))}>
+            {practice && (
+              <input
+                type="number"
+                min={1}
+                max={600}
+                className="minutes"
+                aria-label={`Minutes practised for ${o.item.title}`}
+                value={minutes}
+                onChange={(e) => setMinutes(e.target.value)}
+              />
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                act.mutate(() => completeOccurrence(o.id, practice && minutes ? Number(minutes) : undefined))
+              }
+            >
               Done
             </button>
             <button type="button" className="link" onClick={() => act.mutate(() => skipOccurrence(o.id, ""))}>

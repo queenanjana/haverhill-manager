@@ -7,9 +7,11 @@ import { ConsolePlaceholder } from "./pages/console/ConsoleLayout";
 import { ConsoleMembers } from "./pages/console/ConsoleMembers";
 import { ConsoleSchedules } from "./pages/console/ConsoleSchedules";
 import { ItemPage } from "./pages/ItemPage";
+import { Calendar } from "./pages/Calendar";
 import { MyAccount } from "./pages/MyAccount";
 import { NotificationSettings } from "./pages/NotificationSettings";
 import { OccurrencePage } from "./pages/OccurrencePage";
+import { PracticeLog } from "./pages/PracticeLog";
 import { PasswordReset } from "./pages/PasswordReset";
 import { QuickAdd } from "./pages/QuickAdd";
 import { SignIn } from "./pages/SignIn";
@@ -29,6 +31,8 @@ export function App() {
           <Route path="/account/notifications" element={<NotificationSettings />} />
           <Route path="/occurrences/:occurrenceId" element={<OccurrencePage />} />
           <Route path="/add" element={<QuickAdd />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/practice" element={<PracticeLog />} />
           <Route path="/items/:itemId" element={<ItemPage />} />
           <Route path="/console" element={<Navigate to="/console/schedules" replace />} />
           <Route path="/console/members" element={<ConsoleMembers />} />
