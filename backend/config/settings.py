@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "huey.contrib.djhuey",
     "core",
     "accounts",
+    "members",
+    "scheduling",
     "notifications",
 ]
 
