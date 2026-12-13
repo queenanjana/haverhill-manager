@@ -1,16 +1,217 @@
 """Shared fixtures for acceptance tests: black box, through public interfaces only.
 
 REQ-001 to REQ-042 (SPEC-001): the base URL and test accounts come from the environment, never hardcoded.
+`scripts/test/staging-up.sh` writes tests/test-runs/staging.env; values already in the environment win.
+Interfaces used: the HTTP API, the `haverhill-manage` CLI in the app container (STAGING_APP_EXEC), Mailpit's API
+for captured email (MAILPIT_URL), and the staging-only test hooks (clock, throttles).
 """
 
 import os
+import re
+import shlex
+import subprocess
+import time
+import uuid
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
+import httpx
 import pytest
+
+STAGING_ENV = Path(__file__).resolve().parents[1] / "test-runs" / "staging.env"
+PASSWORD = "acceptance passphrase " + uuid.uuid4().hex[:8]  # generated per run, never stored
+
+
+def _load_staging_env() -> None:
+    if not STAGING_ENV.is_file():
+        return
+    for line in STAGING_ENV.read_text("utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip() and not key.startswith("#"):
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_staging_env()
+
+
+def setting(name: str) -> str:
+    value = os.environ.get(name, "")
+    if not value:
+        pytest.skip(f"{name} is not set (run scripts/test/staging-up.sh)")
+    return value
 
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    url = os.environ.get("ACCEPTANCE_BASE_URL", "")
-    if not url:
-        pytest.skip("ACCEPTANCE_BASE_URL is not set")
-    return url.rstrip("/")
+    return setting("ACCEPTANCE_BASE_URL").rstrip("/")
+
+
+def verify() -> str | bool:
+    return os.environ.get("ACCEPTANCE_CA_BUNDLE") or True
+
+
+def new_client(base: str) -> httpx.Client:
+    """A browser-like client: cookie jar, Origin header and the CSRF token echoed on unsafe requests."""
+    client = httpx.Client(base_url=base, verify=verify(), timeout=30.0, headers={"Origin": base, "Referer": base + "/"})
+
+    def add_csrf(request: httpx.Request) -> None:
+        token = client.cookies.get("csrftoken")
+        if token and request.method not in ("GET", "HEAD"):
+            request.headers["X-CSRFToken"] = token
+
+    client.event_hooks = {"request": [add_csrf], "response": []}
+    client.get("/v1/health")  # sets the CSRF cookie
+    return client
+
+
+@pytest.fixture
+def client(base_url: str) -> Iterator[httpx.Client]:
+    with new_client(base_url) as c:
+        yield c
+
+
+@pytest.fixture
+def client_factory(base_url: str) -> Iterator[Callable[[], httpx.Client]]:
+    made: list[httpx.Client] = []
+
+    def make() -> httpx.Client:
+        made.append(new_client(base_url))
+        return made[-1]
+
+    yield make
+    for c in made:
+        c.close()
+
+
+def _hooks(base: str) -> httpx.Client:
+    return httpx.Client(base_url=base, verify=verify(), timeout=30.0)
+
+
+@pytest.fixture(autouse=True)
+def reset_test_hooks() -> Iterator[None]:
+    """Each test starts with the real clock and no throttle history (staging-only hooks)."""
+    base = os.environ.get("ACCEPTANCE_BASE_URL", "").rstrip("/")
+    if not base:
+        yield
+        return
+    with _hooks(base) as hooks:
+        hooks.delete("/v1/test-hooks/clock")
+        hooks.delete("/v1/test-hooks/throttles")
+        yield
+        hooks.delete("/v1/test-hooks/clock")
+        hooks.delete("/v1/test-hooks/throttles")
+
+
+def set_clock(base: str, offset_seconds: float) -> None:
+    """Shift the staging clock (test hook) by `offset_seconds` from real time."""
+    with _hooks(base) as hooks:
+        assert hooks.put("/v1/test-hooks/clock", json={"offset_seconds": offset_seconds}).status_code == 200
+
+
+# --- the app container's command line ---------------------------------------------------------------------------
+def run_cli(*args: str, env: dict[str, str] | None = None, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    prefix = shlex.split(setting("STAGING_APP_EXEC"))
+    extra = [f"{k}={v}" for k, v in (env or {}).items()]
+    command = prefix + (["env", *extra] if extra else []) + list(args)
+    return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+
+
+def run_in_doubles(*args: str) -> subprocess.CompletedProcess[str]:
+    """Run a command in the test-doubles container, whose address is outside ALLOWED_NETWORKS."""
+    prefix = shlex.split(setting("STAGING_DOUBLES_EXEC"))
+    return subprocess.run(prefix + list(args), capture_output=True, text=True, timeout=120)
+
+
+def manage(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return run_cli("haverhill-manage", *args, env=env)
+
+
+# --- email captured by Mailpit -------------------------------------------------------------------------------------
+def emails_to(address: str) -> list[dict[str, Any]]:
+    with httpx.Client(base_url=setting("MAILPIT_URL"), timeout=15.0) as mailpit:
+        found = mailpit.get("/api/v1/search", params={"query": f'to:"{address}"'}).json()
+        messages: list[dict[str, Any]] = found.get("messages") or []
+        return messages
+
+
+def latest_email_text(address: str, after: int = 0, wait: float = 20.0) -> str:
+    """Text of the newest email to `address`, waiting until more than `after` have arrived."""
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        messages = emails_to(address)
+        if len(messages) > after:
+            with httpx.Client(base_url=setting("MAILPIT_URL"), timeout=15.0) as mailpit:
+                body: dict[str, Any] = mailpit.get(f"/api/v1/message/{messages[0]['ID']}").json()
+                return str(body.get("Text", ""))
+        time.sleep(0.5)
+    raise AssertionError(f"no email to {address} within {wait} s")
+
+
+def latest_code(address: str, after: int = 0) -> str:
+    match = re.search(r"\b(\d{6})\b", latest_email_text(address, after))
+    assert match, "no 6-digit code in the email"
+    return match.group(1)
+
+
+def unique_email(label: str) -> str:
+    return f"{label}-{uuid.uuid4().hex[:10]}@acceptance.test"
+
+
+# --- accounts ------------------------------------------------------------------------------------------------------
+@dataclass
+class Account:
+    email: str
+    password: str
+    user_id: str
+
+
+def setup_link_token(output: str) -> str:
+    match = re.search(r"/invite/([A-Za-z0-9_-]+)", output)
+    assert match, f"no setup link in: {output}"
+    return match.group(1)
+
+
+def create_admin_account(base: str, label: str = "admin") -> Account:
+    """A fresh administrator via `create-admin --force` and its password-setup link."""
+    email = unique_email(label)
+    result = manage("create-admin", "--email", email, "--display-name", label.title(), "--force")
+    assert result.returncode == 0, result.stderr
+    token = setup_link_token(result.stdout)
+    with new_client(base) as c:
+        before = len(emails_to(email))
+        started = c.post(f"/v1/invitation-tokens/{token}/acceptances", json={"password": PASSWORD})
+        assert started.status_code == 202, started.text
+        done = c.post(
+            "/v1/auth/mfa-verifications",
+            json={"challenge_id": started.json()["challenge_id"], "code": latest_code(email, before)},
+        )
+        assert done.status_code == 200, done.text
+        return Account(email=email, password=PASSWORD, user_id=done.json()["user"]["id"])
+
+
+@pytest.fixture
+def admin_account(base_url: str) -> Account:
+    return create_admin_account(base_url)
+
+
+def start_sign_in(c: httpx.Client, account: Account) -> httpx.Response:
+    return c.post("/v1/auth/sessions", json={"identifier": account.email, "password": account.password})
+
+
+def sign_in(c: httpx.Client, account: Account, trust_device: bool = False) -> httpx.Response:
+    """Full sign-in: password, then the emailed code. Returns the final response (200 when signed in)."""
+    before = len(emails_to(account.email))
+    started = start_sign_in(c, account)
+    if started.status_code == 200:
+        return started
+    assert started.status_code == 202, started.text
+    return c.post(
+        "/v1/auth/mfa-verifications",
+        json={
+            "challenge_id": started.json()["challenge_id"],
+            "code": latest_code(account.email, before),
+            "trust_device": trust_device,
+        },
+    )

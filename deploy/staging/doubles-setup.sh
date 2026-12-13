@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Staging test doubles container (run as root inside Debian 12): Mailpit captures all email (SMTP on 1025,
+# API on 8025). Later phases add fake SMS, Telegram and push endpoints here. Never used in production.
+set -euo pipefail
+mailpit_version=v1.35.0
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends ca-certificates curl python3 >/dev/null
+case "$(uname -m)" in
+  aarch64 | arm64) arch=arm64 ;;
+  x86_64) arch=amd64 ;;
+  *) echo "doubles-setup.sh: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+esac
+if ! grep -q "${mailpit_version#v}" <<<"$(/usr/local/bin/mailpit version 2>/dev/null || true)"; then
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/mailpit.tar.gz" \
+    "https://github.com/axllent/mailpit/releases/download/$mailpit_version/mailpit-linux-$arch.tar.gz"
+  tar -xzf "$tmp/mailpit.tar.gz" -C "$tmp" mailpit
+  install -m 0755 "$tmp/mailpit" /usr/local/bin/mailpit
+  rm -rf "$tmp"
+fi
+cat >/etc/systemd/system/mailpit.service <<'UNIT'
+[Unit]
+Description=Mailpit (staging email capture)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/mailpit --smtp 0.0.0.0:1025 --listen 0.0.0.0:8025 --smtp-auth-accept-any --smtp-auth-allow-insecure
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable -q --now mailpit
+systemctl restart mailpit

@@ -846,19 +846,19 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- One row per task. PR is the phase PR. States: Not started · Blocked · In progress · Done · Released · Deprecated -->
 | Phase | Use case | Task | Phase PR | State |
 |---|---|---|---|---|
-| PHASE-01 | UC-001 | T01 | | Not started |
-| PHASE-01 | UC-001 | T02 | | Not started |
-| PHASE-01 | UC-001 | T03 | | Not started |
-| PHASE-01 | UC-001 | T04 | | Not started |
-| PHASE-01 | UC-001 | T05 | | Not started |
-| PHASE-01 | UC-001 | T06 | | Not started |
-| PHASE-01 | UC-002 | T01 | | Not started |
-| PHASE-01 | UC-002 | T02 | | Not started |
-| PHASE-01 | UC-003 | T01 | | Not started |
-| PHASE-01 | UC-003 | T02 | | Not started |
-| PHASE-01 | UC-003 | T03 | | Not started |
-| PHASE-01 | UC-003 | T04 | | Not started |
-| PHASE-01 | UC-003 | T05 | | Not started |
+| PHASE-01 | UC-001 | T01 | #3 | Released |
+| PHASE-01 | UC-001 | T02 | #3 | Released |
+| PHASE-01 | UC-001 | T03 | #3 | Released |
+| PHASE-01 | UC-001 | T04 | #3 | Released |
+| PHASE-01 | UC-001 | T05 | #3 | Released |
+| PHASE-01 | UC-001 | T06 | #3 | Released |
+| PHASE-01 | UC-002 | T01 | #3 | Released |
+| PHASE-01 | UC-002 | T02 | #3 | Released |
+| PHASE-01 | UC-003 | T01 | #3 | Released |
+| PHASE-01 | UC-003 | T02 | #3 | Released |
+| PHASE-01 | UC-003 | T03 | #3 | Released |
+| PHASE-01 | UC-003 | T04 | #3 | Released |
+| PHASE-01 | UC-003 | T05 | #3 | Released |
 | PHASE-02 | UC-004 | T01 | | Not started |
 | PHASE-02 | UC-004 | T02 | | Not started |
 | PHASE-02 | UC-004 | T03 | | Not started |

@@ -1,0 +1,71 @@
+// The one place the UI formats dates and times (project override in AGENTS.md): payloads are UTC; screens show
+// each user's chosen IANA time zone, falling back to the household zone.
+
+export const DEFAULT_TIMEZONE = "America/Edmonton";
+
+export const utcStamp = (d: Date = new Date()): string => d.toISOString();
+
+export const utcCompact = (d: Date = new Date()): string => d.toISOString().slice(0, 23).replace(/\D/g, "");
+
+export const parseUtc = (s: string): Date => {
+  if (!/(Z|[+-]\d{2}:\d{2})$/.test(s)) throw new Error(`Timestamp without zone: ${s}`);
+  return new Date(s);
+};
+
+export const displayZone = (userZone: string | null | undefined, householdZone?: string | null): string =>
+  userZone || householdZone || DEFAULT_TIMEZONE;
+
+// Alberta moved to permanent UTC-06:00 on 2026-11-01 (tzdata 2026c). Browsers with older time zone data still
+// apply UTC-07:00 in winter, so for instants after the change we use America/Regina, which has the same offset.
+const ALBERTA_CHANGE = Date.UTC(2026, 10, 1, 8, 0, 0);
+let staleAlbertaData: boolean | undefined;
+
+const hasStaleAlbertaData = (): boolean => {
+  if (staleAlbertaData === undefined) {
+    const hour = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Edmonton",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(Date.UTC(2027, 0, 15, 12, 0, 0)));
+    staleAlbertaData = hour !== "06";
+  }
+  return staleAlbertaData;
+};
+
+export const effectiveZone = (timeZone: string, at: Date): string =>
+  timeZone === "America/Edmonton" && at.getTime() >= ALBERTA_CHANGE && hasStaleAlbertaData()
+    ? "America/Regina"
+    : timeZone;
+
+const parts = (d: Date, timeZone: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: effectiveZone(timeZone, d),
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  for (const part of formatter.formatToParts(d)) out[part.type] = part.value;
+  return out;
+};
+
+/** 2026-12-12 19:30 in the given zone (24-hour clock, zero-padded). */
+export const formatDateTime = (value: string | Date, timeZone: string): string => {
+  const p = parts(typeof value === "string" ? parseUtc(value) : value, timeZone);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+};
+
+/** 19:30 in the given zone. */
+export const formatTime = (value: string | Date, timeZone: string): string => {
+  const p = parts(typeof value === "string" ? parseUtc(value) : value, timeZone);
+  return `${p.hour}:${p.minute}`;
+};
+
+/** 2026-12-12: the calendar date in the given zone. */
+export const formatDate = (value: string | Date, timeZone: string): string => {
+  const p = parts(typeof value === "string" ? parseUtc(value) : value, timeZone);
+  return `${p.year}-${p.month}-${p.day}`;
+};

@@ -1,0 +1,10 @@
+# Docs, generated files and the dev-standards install keep their own formatting.
+*.md
+docs/
+.claude/
+.github/
+tests/test-runs/
+uv.lock
+package-lock.json
+frontend/dist/
+android/
