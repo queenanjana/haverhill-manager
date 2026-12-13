@@ -3,7 +3,8 @@
 
 Telegram Bot API, as the app calls it: POST /bot<token>/getUpdates (long poll), /sendMessage,
 /answerCallbackQuery. Test controls: POST /test/telegram/updates queues an update (a user pressing Start or a
-button); GET /test/telegram/messages?chat_id= and GET /test/telegram/answers list what the bot sent.
+button); GET /test/telegram/messages?chat_id= and GET /test/telegram/answers list what the bot sent. sendMessage to
+a chat id below 0 always fails with 502 (for the retry test); GET /test/telegram/failed?chat_id= lists those tries.
 Web push: POST /push/<name> accepts a push (410 when <name> starts with "gone-"); GET /test/push?name= lists them.
 """
 
@@ -19,6 +20,7 @@ COND = threading.Condition()
 UPDATES: list[dict[str, object]] = []
 MESSAGES: list[dict[str, object]] = []
 ANSWERS: list[dict[str, object]] = []
+FAILED: list[dict[str, object]] = []
 PUSHES: list[dict[str, object]] = []
 STATE = {"next_update": 1, "next_message": 1}
 
@@ -53,6 +55,10 @@ class Handler(BaseHTTPRequestHandler):
                         break
                     COND.wait(remaining)
             self._send(200, {"ok": True, "result": found})
+        elif method == "sendMessage" and int(str(payload.get("chat_id") or 0)) < 0:
+            with COND:
+                FAILED.insert(0, payload)
+            self._send(502, {"ok": False, "description": "Bad Gateway (staging double: chats below 0 always fail)"})
         elif method == "sendMessage":
             with COND:
                 record = dict(payload, message_id=STATE["next_message"])
@@ -99,6 +105,9 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/test/telegram/messages":
                 chat = query.get("chat_id", [""])[0]
                 self._send(200, {"messages": [m for m in MESSAGES if not chat or str(m.get("chat_id")) == chat]})
+            elif url.path == "/test/telegram/failed":
+                chat = query.get("chat_id", [""])[0]
+                self._send(200, {"messages": [m for m in FAILED if not chat or str(m.get("chat_id")) == chat]})
             elif url.path == "/test/telegram/answers":
                 self._send(200, {"answers": ANSWERS})
             elif url.path == "/test/push":

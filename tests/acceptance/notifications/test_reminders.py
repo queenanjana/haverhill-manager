@@ -1,6 +1,7 @@
 """Acceptance tests for REQ-018 (SPEC-001): one test per acceptance criterion. Reminders go out on the worker's
 minute ticks, so these tests wait in real time."""
 
+import random
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -13,18 +14,17 @@ from tests.acceptance.conftest import (
     create_member,
     emails_after,
     in_hours,
+    link_telegram,
     member_account,
     new_client,
     ntfy_messages,
     of_item,
     save_channels,
     sign_in,
+    telegram_failed,
     wait_for,
 )
 
-pending_delivery_log = pytest.mark.skip(
-    reason="SPEC-001 not implemented (the failure record is read through the delivery log, SPEC-001-PHASE-08)"
-)
 SOON = 70 / 3600  # hours: just over a minute ahead, so the next tick queues it
 
 
@@ -111,7 +111,30 @@ def test_req018_c2_reminder_repeat_every_minutes(
 
 
 @pytest.mark.req("REQ-018")
-@pending_delivery_log
-def test_req018_c3_delivery_fails() -> None:
+@pytest.mark.req("REQ-029")
+@pytest.mark.spec("SPEC-001")
+def test_req018_c3_delivery_fails(base_url: str, admin_client: httpx.Client, admin_account: Account) -> None:
     """REQ-018 criterion 3: WHEN a delivery fails THE SYSTEM SHALL retry up to 3 times with backoff and record the failure."""
-    raise NotImplementedError
+    member = create_member(admin_client, "Maya")
+    kid = member_account(base_url, admin_account, member["id"])
+    chat_id = -random.randint(10**8, 10**9)  # noqa: S311  # the staging double fails every chat below 0
+    with new_client(base_url) as c:
+        assert sign_in(c, kid).status_code == 200
+        link_telegram(c, chat_id)
+        save_channels(c, ["telegram"])
+    title = f"Feed the cat {member['id'][-6:]}"
+    item = create_item(
+        admin_client, type="reminder", title=title, start_at=in_hours(SOON), assignee_member_ids=[member["id"]]
+    )
+    occurrence_id = of_item(agenda(admin_client, member_id=member["id"]), item["id"])[0]["id"]
+
+    def failed() -> list[dict[str, object]]:
+        rows = admin_client.get("/v1/admin/notifications", params={"status": "failed", "occurrence_id": occurrence_id})
+        assert rows.status_code == 200, rows.text
+        return [r for r in rows.json()["data"] if r["channel"] == "telegram"]
+
+    row = wait_for(failed, timeout=240)[0]
+    assert row["attempt"] == 4 and row["title"] == title  # the first try and 3 retries
+    assert "Telegram refused sendMessage" in str(row["error"])
+    tries = [m for m in telegram_failed(chat_id) if title in str(m.get("text"))]
+    assert len(tries) == 4
