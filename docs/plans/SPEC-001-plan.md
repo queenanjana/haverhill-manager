@@ -935,13 +935,13 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 | PHASE-09 | UC-035 | T01 | #11 | Released |
 | PHASE-09 | UC-035 | T02 | #11 | Released |
 | PHASE-09 | UC-035 | T03 | #11 | Released |
-| PHASE-10 | UC-036 | T01 | | Not started |
-| PHASE-10 | UC-036 | T02 | | Not started |
-| PHASE-10 | UC-036 | T03 | | Not started |
-| PHASE-10 | UC-037 | T01 | | Not started |
-| PHASE-10 | UC-037 | T02 | | Not started |
-| PHASE-10 | UC-037 | T03 | | Not started |
-| PHASE-10 | UC-037 | T04 | | Not started |
+| PHASE-10 | UC-036 | T01 | #12 | Released |
+| PHASE-10 | UC-036 | T02 | #12 | Released |
+| PHASE-10 | UC-036 | T03 | #12 | Released |
+| PHASE-10 | UC-037 | T01 | #12 | Released |
+| PHASE-10 | UC-037 | T02 | #12 | Released |
+| PHASE-10 | UC-037 | T03 | #12 | Released |
+| PHASE-10 | UC-037 | T04 | #12 | Released |
 
 ## Risks and Open Questions
 - All open questions are answered (2026-12-12). Reward point values and skip rules use the defaults in the spec until changed in settings. HTTPS uses Caddy's internal CA until a domain is bought. SMS starts as `none`, so phases 01 and 02 send codes and invitations by email.
@@ -955,6 +955,7 @@ Staging runs as LXC containers spun up on the MacBook Pro (Anjana, 2026-12-12), 
 <!-- Newest first. ISO 8601 UTC. Every plan change after approval: what changed, why, PR, approval, use cases added / changed / deprecated. -->
 | Date | Change | Reason | PR | Approved by | Use cases affected |
 |---|---|---|---|---|---|
+| 2026-12-13T07:50:00.000Z | SPEC-001-UC-036-T01 adds `occurrences.skipped_by`, a `reward_evaluations` table and `points_ledger.notified_at`; SPEC-001-UC-036-T03 was already delivered with the `ItemEditor` in SPEC-001-PHASE-03; member-skipped occurrences count toward the week's missed penalty (REQ-038 c5 "not done") | The spec's data model had no way to tell who skipped, to remember an evaluated period that earned nothing, or to hold a notice through quiet hours | #12 | Pending: Anjana | SPEC-001-UC-036, SPEC-001-UC-037 (changed) |
 | 2026-12-13T07:30:00.000Z | SPEC-001-UC-034-T01 builds the service worker with a small in-repo Vite step (`frontend/sw/build.ts`) and Workbox runtime modules instead of `vite-plugin-pwa`, whose build-time dependencies fail the dependency audit; SPEC-001-UC-035: the Android app is a Capacitor WebView on the server address with native UnifiedPush code (connector 3.3.6), its unit tests live in `tests/unit/android/` and run from `scripts/test/unit.sh`; the REQ-031 acceptance tests drive an emulator through adb, and the REQ-031 c1 test needs the ntfy app prepared on the device (`scripts/test/android-device.sh`, added before the staging run) | No Capacitor UnifiedPush plugin exists; the plan names the device setup only implicitly | #11 | Pending: Anjana | SPEC-001-UC-035 (changed) |
 | 2026-12-13T06:40:00.000Z | SPEC-001-UC-033-T02 also enables the deferred REQ-018 c3 and REQ-035 tests; the delivery log endpoint landed with UC-033-T01; staging shortens retry backoff (`NOTIFICATION_BACKOFF_SECONDS`) and its Telegram double fails chats below 0 so a failed delivery can be observed | Needed to verify the failure record and provider switch through the new admin pages | #10 | Pending: Anjana | SPEC-001-UC-019, SPEC-001-UC-022, SPEC-001-UC-033 (changed) |
 | 2026-12-13T05:53:59.267Z | SPEC-001-UC-011 criterion 3 (REQ-041 c3) moves to SPEC-001-PHASE-10, where rewards arrive (its report half is in place in PHASE-07); task SPEC-001-UC-029-T02 added for the acceptance tests | REQ-041 c3 covers rewards too, which PHASE-10 adds | #9 | Pending: Anjana | SPEC-001-UC-011, SPEC-001-UC-029 (changed) |
