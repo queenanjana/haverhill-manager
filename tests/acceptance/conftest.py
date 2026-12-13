@@ -357,3 +357,14 @@ def browser_page(base: str, c: httpx.Client) -> Iterator[Any]:
             yield context.new_page()
         finally:
             browser.close()
+
+
+@contextmanager
+def household_zone(base: str, zone: str) -> Iterator[None]:
+    """Use a household time zone with daylight saving for one test (staging hook), then restore the default."""
+    with _hooks(base) as hooks:
+        assert hooks.put("/v1/test-hooks/household-timezone", json={"timezone": zone}).status_code == 204
+        try:
+            yield
+        finally:
+            hooks.delete("/v1/test-hooks/household-timezone")

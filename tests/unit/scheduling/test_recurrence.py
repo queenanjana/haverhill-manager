@@ -169,3 +169,14 @@ def test_parent_changes_kid_item_kid_is_told(
     with django_capture_on_commit_callbacks(execute=True):
         assert parent_client.delete(f"/v1/items/{item['id']}").status_code == 204
     assert "deleted" in mail.outbox[-1].body and "Call Ana tonight" in mail.outbox[-1].body
+
+
+@pytest.mark.req("REQ-014")
+def test_member_filter_includes_shared_occurrences(parent_client: Client, family: dict[str, Any]) -> None:
+    task = create_item(
+        parent_client, type="task", title="Feed the dog", start_at=later(1), assignment_mode="any",
+        assignee_member_ids=[family["maya"].pk, family["sam"].pk],
+    )  # fmt: skip
+    for member in ("maya", "sam"):
+        rows = agenda(parent_client, member_id=family[member].pk, type="task")
+        assert [o["item"]["id"] for o in rows] == [task["id"]]

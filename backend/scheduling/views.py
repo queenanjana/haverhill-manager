@@ -124,7 +124,10 @@ class OccurrencesView(APIView):
         params = request.query_params
         rows = visible_occurrences(_user(request)).filter(scheduled_at__gte=start, scheduled_at__lt=end)
         if params.get("member_id"):
-            rows = rows.filter(member_id=params["member_id"])
+            member = params["member_id"]  # shared (`any`) occurrences count for each of their assignees
+            rows = rows.filter(
+                Q(member_id=member) | Q(member__isnull=True, item__assignees__member_id=member)
+            ).distinct()
         if params.get("type"):
             rows = rows.filter(item__type__in=params["type"].split(","))
         if params.get("status"):
