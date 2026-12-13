@@ -279,3 +279,10 @@ input.minutes {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 1rem;
+}
