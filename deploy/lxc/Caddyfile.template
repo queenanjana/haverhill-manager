@@ -1,0 +1,20 @@
+# Rendered by deploy/lxc/setup.sh. HTTPS on the LAN address with Caddy's internal certificate authority;
+# family devices install the root certificate once from /ca.crt (see deploy/README.md).
+{
+	default_sni @DEFAULT_SNI@
+	skip_install_trust
+}
+
+@SITES@ {
+	tls internal
+	encode zstd gzip
+	handle /ca.crt {
+		root * /var/lib/caddy/.local/share/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+}

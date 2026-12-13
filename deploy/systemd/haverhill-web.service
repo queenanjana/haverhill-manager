@@ -1,0 +1,28 @@
+[Unit]
+Description=haverhill-manager web (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=haverhill
+Group=haverhill
+Environment=DATABASE_PATH=/var/lib/haverhill/haverhill.db
+Environment=BACKUP_DIR=/var/lib/haverhill/backups
+EnvironmentFile=/etc/haverhill/haverhill.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings
+Environment=STATIC_ROOT=/opt/haverhill/static
+Environment=FRONTEND_DIST=/opt/haverhill/app/frontend/dist
+WorkingDirectory=/opt/haverhill/app/backend
+# REQ-032: apply pending migrations on every start.
+ExecStartPre=/opt/haverhill/venv/bin/python manage.py migrate --noinput
+# --preload loads the app before forking, so a missing ALLOWED_NETWORKS stops the start (REQ-008).
+ExecStart=/opt/haverhill/venv/bin/gunicorn config.wsgi --preload --bind 127.0.0.1:8000 --workers 2 --access-logfile -
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
